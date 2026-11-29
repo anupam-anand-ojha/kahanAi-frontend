@@ -7,7 +7,7 @@ const zones = [
   { id: "04", name: "Adventure", genre: "ADVENTURE REALM", symbol: "⟁", phrase: "Into the unknown", description: "Lost civilizations, daring quests and discoveries at every turn." },
 ];
 
-// Position and tilt on the outer div (Tailwind), float on the inner motion.div
+
 const floaters = [
   { pos: "left-[13%] top-[14%] -rotate-12", size: "h-16 w-16 sm:h-20 sm:w-20", border: "border-amber-400/40", sym: "✳", cls: "text-3xl text-amber-400", dy: -12, dur: 5 },
   { pos: "right-[9%] top-[22%] rotate-12", size: "h-14 w-14 sm:h-16 sm:w-16", border: "border-amber-400/20", sym: "☾", cls: "text-2xl text-amber-200", dy: 12, dur: 6 },
@@ -181,7 +181,7 @@ function Hero() {
             </p>
           </div>
 
-          {/* Mobile: compact 2x2 books. sm and up: original large books */}
+          {/* Mobile */}
           <div className="grid grid-cols-2 gap-x-5 gap-y-6 pr-1.5 pt-4 sm:gap-8 sm:pr-0 xl:grid-cols-4">
             {zones.map((zone) => (
               <a
