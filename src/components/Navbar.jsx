@@ -1,3 +1,6 @@
+
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 
 const edge =
@@ -37,11 +40,64 @@ const links = [
   ["About", "#about"],
 ];
 
+const drawerLinks = [...links, ["My Stories", "#library"]];
+
+// Mobile drawer: back pages slide in first, front page last
+const drawerBack = [
+  { color: "#9c8058", x: -24, delay: 0 },
+  { color: "#b09468", x: -16, delay: 0.07 },
+  { color: "#d1b990", x: -8, delay: 0.14 },
+];
+const FRONT_DELAY = 0.2;
+const OFFSCREEN = 360;
+
 function Navbar() {
   const reduce = useReducedMotion();
+  const navRef = useRef(null);
+  const closeRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    if (menuOpen) closeRef.current?.focus();
+
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  // Close the drawer, then scroll to the section below the sticky navbar.
+  // If the section isn't on this page, go to /#section.
+  const goTo = (e, href) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    document.body.style.overflow = "";
+
+    const el = document.getElementById(href.slice(1));
+    if (!el) {
+      window.location.href = `/${href}`;
+      return;
+    }
+
+    setTimeout(() => {
+      const offset = navRef.current?.offsetHeight ?? 64;
+      const top = el.getBoundingClientRect().top + window.scrollY - offset - 8;
+      window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+      window.history.replaceState(null, "", href);
+    }, 80);
+  };
+
+  const drawerSpring = (delay) =>
+    reduce
+      ? { duration: 0 }
+      : { type: "spring", stiffness: 260, damping: 26, delay };
 
   return (
-    <div className="sticky top-0 z-50 w-full">
+    <div ref={navRef} className="sticky top-0 z-50 w-full">
       <motion.div
         className="relative w-full"
         initial="rest"
@@ -147,27 +203,17 @@ function Navbar() {
               <span>↗</span>
             </a>
 
-            {/* Mobile menu */}
-            <div className="dropdown dropdown-end md:hidden">
-              <button
-                tabIndex={0}
-                className="btn btn-square btn-ghost border border-[#8b642c]/30 text-[#704713] hover:border-[#93651f]/50 hover:bg-[#93651f]/10"
-                aria-label="Open navigation menu"
-              >
-                ☰
-              </button>
-
-              <ul
-                tabIndex={0}
-                className="menu dropdown-content z-50 mt-3 w-52 rounded-sm border border-[#a88a59] bg-[#e8d7b3] p-3 text-[#302417] shadow-2xl"
-              >
-                {[...links, ["My Stories", "#library"]].map(([label, href]) => (
-                  <li key={label}>
-                    <a href={href}>{label}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {/* Mobile menu button */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-drawer"
+              className="btn btn-square btn-ghost border border-[#8b642c]/30 text-[#704713] hover:border-[#93651f]/50 hover:bg-[#93651f]/10 md:hidden"
+            >
+              ☰
+            </button>
           </div>
 
           {/* Corner details */}
@@ -180,6 +226,101 @@ function Navbar() {
           </div>
         </div>
       </motion.div>
+
+      {/* Mobile drawer (portal keeps it outside the sticky navbar) */}
+      {createPortal(
+        <div
+          id="mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
+          aria-hidden={!menuOpen}
+          className={`md:hidden ${
+            menuOpen ? "visible" : "invisible transition-[visibility] delay-700 duration-0"
+          }`}
+        >
+          <motion.div
+            className="fixed inset-0 z-[60] bg-black/55"
+            initial={false}
+            animate={{ opacity: menuOpen ? 1 : 0 }}
+            transition={{ duration: reduce ? 0 : 0.3 }}
+            onClick={() => setMenuOpen(false)}
+          />
+
+          {/* Back pages */}
+          {drawerBack.map((p, i) => (
+            <motion.aside
+              key={i}
+              aria-hidden="true"
+              className="pointer-events-none fixed right-0 top-0 z-[61] h-dvh w-[min(84vw,320px)] border-l border-[#6e5230]/50 shadow-[-6px_0_14px_rgba(0,0,0,0.35)]"
+              style={{ backgroundColor: p.color, willChange: "transform" }}
+              initial={false}
+              animate={{ x: menuOpen ? p.x : OFFSCREEN }}
+              transition={drawerSpring(menuOpen ? p.delay : FRONT_DELAY - p.delay)}
+            />
+          ))}
+
+          {/* Front page */}
+          <motion.aside
+            className="fixed right-0 top-0 z-[62] flex h-dvh w-[min(84vw,320px)] flex-col overflow-y-auto border-l border-[#a88a59] bg-gradient-to-br from-[#d9c39a] via-[#f0e1c0] to-[#dfc99f] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-[#302417] shadow-[-14px_0_30px_rgba(0,0,0,0.45)]"
+            style={{ willChange: "transform" }}
+            initial={false}
+            animate={{ x: menuOpen ? 0 : OFFSCREEN }}
+            transition={drawerSpring(menuOpen ? FRONT_DELAY : 0)}
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.4em] text-[#7a5a2c]">KAHANAI</p>
+                <h2 className="mt-1 font-serif text-2xl italic">Menu</h2>
+              </div>
+
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="flex h-11 w-11 items-center justify-center rounded border border-[#8b642c]/40 text-lg text-[#704713] active:bg-[#93651f]/10"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="my-5 h-px bg-gradient-to-r from-[#a77b36]/70 via-[#a77b36]/30 to-transparent" />
+
+            <nav>
+              <ul>
+                {drawerLinks.map(([label, href]) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      onClick={(e) => goTo(e, href)}
+                      className="flex min-h-[52px] items-center gap-3 border-b border-[#6e5230]/25 px-1 py-2 font-serif text-xl active:bg-[#93651f]/10"
+                    >
+                      <span className="text-sm text-[#93651f]">✦</span>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <a
+              href="#create"
+              onClick={(e) => goTo(e, "#create")}
+              className="mt-8 flex h-12 items-center justify-center gap-2 border border-[#704713] bg-[#704713] font-semibold text-[#f5e8ca] shadow-[0_3px_12px_rgba(75,45,15,0.25)] active:bg-[#56350e]"
+            >
+              <span>✦</span>
+              Create Story
+              <span>↗</span>
+            </a>
+
+            <p className="mt-auto pt-8 text-center font-serif text-xs italic text-[#6b5a42]">
+              Every legend deserves a first page.
+            </p>
+          </motion.aside>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
