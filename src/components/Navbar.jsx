@@ -42,7 +42,7 @@ const links = [
 
 const drawerLinks = [...links, ["My Stories", "#library"]];
 
-// Mobile drawer: back pages slide in first, front page last
+// Mobile drawer
 const drawerBack = [
   { color: "#9c8058", x: -24, delay: 0 },
   { color: "#b09468", x: -16, delay: 0.07 },
@@ -70,8 +70,6 @@ function Navbar() {
     };
   }, [menuOpen]);
 
-  // Close the drawer, then scroll to the section below the sticky navbar.
-  // If the section isn't on this page, go to /#section.
   const goTo = (e, href) => {
     e.preventDefault();
     setMenuOpen(false);
@@ -227,7 +225,7 @@ function Navbar() {
         </div>
       </motion.div>
 
-      {/* Mobile drawer (portal keeps it outside the sticky navbar) */}
+      {/* Mobile drawer  */}
       {createPortal(
         <div
           id="mobile-drawer"
