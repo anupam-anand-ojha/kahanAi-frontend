@@ -6,13 +6,13 @@ import { motion, useReducedMotion } from "framer-motion";
 const PAGEFLIP_CDN =
   "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js";
 
-const W = 224; // page width 
-const H = 288; // page height 
-const FLIP_DELAY = 2800; // ms between auto flips 
-const FLIP_TIME = 800; // flip animation duration 
-const PAUSE_AFTER_TOUCH = 4000; // autoplay pause after user interaction 
+const W = 224; // page width
+const H = 288; // page height
+const FLIP_DELAY = 2800; // ms between auto flips
+const FLIP_TIME = 800; // flip animation duration
+const PAUSE_AFTER_TOUCH = 4000; // autoplay pause after user interaction
 
-// Loads the page-flip script once and reuses it 
+// Loads the page-flip script once and reuses it
 function loadPageFlip() {
   if (window.St?.PageFlip) return Promise.resolve(window.St.PageFlip);
   return new Promise((resolve, reject) => {
