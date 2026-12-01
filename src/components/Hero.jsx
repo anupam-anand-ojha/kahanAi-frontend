@@ -1,18 +1,288 @@
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+
+/* ---------- Config ---------- */
+
+const PAGEFLIP_CDN =
+  "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js";
+
+const W = 224; // page width
+const H = 288; // page height
+const FLIP_DELAY = 2800; // ms between auto flips
+const FLIP_TIME = 800; // flip animation duration
+const PAUSE_AFTER_TOUCH = 4000; // autoplay pause after user interaction
+
+// Loads the page-flip script once and reuses it
+function loadPageFlip() {
+  if (window.St?.PageFlip) return Promise.resolve(window.St.PageFlip);
+  return new Promise((resolve, reject) => {
+    let s = document.querySelector(`script[src="${PAGEFLIP_CDN}"]`);
+    if (!s) {
+      s = document.createElement("script");
+      s.src = PAGEFLIP_CDN;
+      s.async = true;
+      document.body.appendChild(s);
+    }
+    s.addEventListener("load", () => resolve(window.St.PageFlip));
+    s.addEventListener("error", reject);
+  });
+}
+
+/* ---------- Story content ---------- */
+// ch: chapter start, q: quote page, end: closing page.
+// Keep the number of entries odd so the total page count stays even.
+
+const STORY = [
+  { ch: "Chapter Zero", t: "Har kahani ek khaali panne se shuru hoti hai. Pehle sirf sannata hota hai, phir ek khayaal, aur phir ek shabd. Is kitaab ka pehla shabd tab likha gaya jab ek ladki ne raat ke aasmaan ko dekha aur socha, kya taare bhi kisi ka intezaar karte hain?" },
+  { t: "Us ladki ka naam Meera tha. Har garmi ki chhuttiyon mein wo apni naani ke gaon aati thi, jahan na shor tha, na jaldi. Bas khet, ek kuan, aur ek bargad ka ped jiski jadein gaon se bhi purani thi." },
+  { q: true, t: "“Kuch kahaniyan likhi nahi jaati, wo intezaar karti hain ki koi unhe dhoondh le.”" },
+  { ch: "Chapter 1 · Gaon", t: "Gaon mein raat ko bijli nahi hoti thi. Isliye aasmaan poora khul jaata tha, itna paas ki lagta tha haath uthao to taara chhu lo. Bachche chhat par let kar taare ginte, aur har taara unhe apna naam fusfusa kar batata." },
+  { t: "Naani roz shaam ko chulhe ke paas baithti aur kahaniyan sunati. Kabhi raajaon ki, kabhi bhoolon ki, aur kabhi ek aisi kitaab ki jo kisi ne kabhi padhi nahi, kyunki wo khud apne padhne wale ko chunti hai." },
+  { t: "Meera har baar hans deti thi. Par us raat, jab hawa achanak ruk gayi aur jhingur chup ho gaye, usne dekha ki bargad ke ped ke neeche kuch halka sa chamak raha hai, jaise zameen ne ek taara nigal liya ho." },
+  { t: "Wo daudkar neeche gayi. Jadon ke beech mitti thodi dhansi hui thi, aur uske andar kuch tha. Meera ne ghutne tek kar apne haathon se mitti hatayi, aur ek purane chamde ka kinara dikha." },
+  { q: true, t: "“Jo cheez tumhe dhoondhti hai, wo hamesha tumse pehle wahan pahunch jaati hai.”" },
+  { ch: "Chapter 2 · Kitaab", t: "Wo ek kitaab thi. Chamde ki jild, kinaron par sone ki haldi si lakeer, aur cover par ek chhota sa nishaan jo dhoop mein nahi, chaandni mein ghoom raha tha. Na naam tha, na lekhak ka pata." },
+  { t: "Meera ne use kholne ki koshish ki, par jild ne ek lamba saans sa liya aur apne aap khul gayi. Pehla panna kora tha. Doosra bhi. Phir teesre par ek line ubhri, jaise syahi neeche se tair kar upar aa rahi ho." },
+  { t: "Line kehti thi: jo ise padhega, kahani use khud likhegi. Meera haans padi. Par jaise hi usne panna palta, ped ke patte ek saath hil gaye, aur hawa mein kahin door se ghantiyon ki awaaz aayi." },
+  { t: "Har panna palatne par kuch badalta tha. Kabhi gaon ka rasta lamba ho jaata, kabhi kuan ka paani chandi jaisa chamakne lagta. Meera samajh gayi ki ye kitaab kahani sunati nahi, kahani banati hai." },
+  { q: true, t: "“Jo panna palta jaye, wahi kahani ka agla mod hai.”" },
+  { t: "Kitaab ke beech mein ek nakshaa tha. Ek patla chamakta raasta, jo gaon se shuru hota, nadi ke paar jata, aur phir aasmaan mein kahin kho jata tha. Raaste ke aakhir mein ek hi shabd likha tha: ghar." },
+  { ch: "Chapter 3 · Yatra", t: "Subah hone se pehle Meera ne apna jhola uthaya. Naani ke liye ek chhoti si chitthi chhodi, jisme sirf itna likha tha ki wo jaldi lautegi. Phir usne kitaab seene se lagayi aur raaste par pehla kadam rakha." },
+  { t: "Pehla kadam rakhte hi raasta ek patli roshni ban gaya. Wo kisi diye ki tarah uske aage aage chalta, aur jahan wo rukti, roshni bhi ruk jaati. Gaon peeche chhootta gaya, aur ped chhote hote hote ek bindu ban gaye." },
+  { t: "Nadi ke kinare ek budha malaah mila, jiski naav ulti dishaa mein behti thi. Usne kaha, is nadi mein paani aage nahi, yaadon ki taraf behta hai. Jisne jo kho diya, wo yahin se guzarta hai." },
+  { t: "Meera naav mein baithi. Paani mein usne apni naani ki hansi dekhi, apna pehla khilauna dekha, aur wo sab raatein jab usne taare ginte the. Har yaad ek lehar thi, aur har lehar ek panna palat deti thi." },
+  { q: true, t: "“Door jaana ho to pehle khud ko khona padta hai.”" },
+  { t: "Nadi ke paar pahaad the jo raat ko gungunate the. Unki gunjan mein ek dhun thi, jise Meera ne pehle kahin suna tha, par yaad nahi aa raha tha kahan. Phir achanak yaad aaya: yahi naani ki lori thi." },
+  { t: "Pahaad ki choti par pahunch kar usne aasmaan ki taraf haath badhaya. Taare ab sach mein itne paas the. Ek taara jhuka, uski hatheli par baitha, aur halke se bola: tumne bahut der laga di." },
+  { ch: "Chapter 4 · Waapsi", t: "Taare ne use bataya ki wo kitaab kabhi kisi ne nahi likhi thi. Har taara ek kahani tha, aur jab koi kahani padhne wala nahi bachta, to wo zameen par ek kitaab ban kar gir jaati hai." },
+  { t: "Meera ne poochha ki ab use kya karna hai. Taara muskuraya. Usne kaha, bas wahi, jo tum abhi tak karti aayi ho. Dekho, suno, aur apni kahani ko apne tareeke se aage badhne do." },
+  { t: "Waapsi ka raasta chhota tha, kyunki ab wo jaanti thi ki kahan jaana hai. Nadi seedhi behne lagi, pahaad jhuk kar raasta dikhane lage, aur door se bargad ka ped ek bade chhate ki tarah dikhai diya." },
+  { q: true, t: "“Ghar wo jagah nahi, jahan se tum nikle the. Ghar wo hai, jahan tum kahani sunane lauto.”" },
+  { t: "Gaon wahi tha, par taare ab usse apna dost maante the. Naani chhat par intezaar kar rahi thi. Meera ne kitaab unke haath mein rakhi aur kaha, ab ye aap sunaiye. Naani muskurayi, aur panna palta." },
+  { end: true },
+];
+
+/* ---------- Page builders ---------- */
+
+const PAPER =
+  "overflow-hidden border-l border-amber-900/10 bg-gradient-to-br from-[#f8efd9] to-[#eddfbb] text-[#2a1d10]";
+
+const COVER_FRONT = {
+  hard: true,
+  cls: "overflow-hidden border border-amber-400/60 bg-gradient-to-br from-[#35200d] via-[#1b120c] to-[#09090d] text-center",
+  html: `
+    <div class="absolute inset-y-0 left-0 w-4 border-r border-amber-400/30 bg-gradient-to-r from-[#080706] via-[#291a0d] to-[#17100a]"></div>
+    <div class="absolute inset-3 border border-amber-400/30"></div>
+    <div class="absolute inset-[18px] border border-amber-200/10"></div>
+    <span class="absolute left-0 right-0 top-7 animate-[spin_20s_linear_infinite] text-xl text-amber-400/80 motion-reduce:animate-none">✦</span>
+    <span class="absolute bottom-7 left-0 right-0 text-xl text-amber-400/80">✦</span>
+    <div class="relative z-10 flex h-full flex-col items-center justify-center pl-2">
+      <span class="font-mono text-[9px] uppercase tracking-[0.4em] text-amber-400">KahanAI presents</span>
+      <div class="my-5 h-px w-20 bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"></div>
+      <span class="font-serif text-4xl italic text-[#eee8dc]">Once</span>
+      <span class="mt-1 font-serif text-2xl text-amber-300">upon a...</span>
+      <div class="my-5 h-px w-20 bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"></div>
+      <span class="font-mono text-[9px] tracking-[0.3em] text-amber-100/50">CHAPTER ZERO</span>
+      <span class="mt-2 text-[8px] tracking-[0.25em] text-amber-100/35">YOUR STORY BEGINS</span>
+    </div>`,
+};
+
+const COVER_BACK = {
+  hard: true,
+  cls: "overflow-hidden border border-amber-400/60 bg-gradient-to-br from-[#09090d] via-[#1b120c] to-[#35200d]",
+  html: `<div class="flex h-full items-center justify-center text-2xl text-amber-400/80">✦</div>`,
+};
+
+function indexPage() {
+  const items = STORY.map((s, i) => (s.ch ? { ch: s.ch, n: i + 2 } : null))
+    .filter(Boolean)
+    .map(
+      (c) =>
+        `<li class="flex items-baseline justify-between gap-2"><span>${c.ch}</span><span class="flex-1 border-b border-dotted border-current opacity-30"></span><span class="opacity-60">${c.n}</span></li>`
+    )
+    .join("");
+
+  return {
+    cls: PAPER,
+    html: `<div class="h-full w-full p-7 pt-9">
+      <p class="text-center font-serif text-lg italic">Index</p>
+      <div class="mx-auto my-3 h-px w-16 bg-current opacity-30"></div>
+      <ul class="space-y-3 text-[11px]">${items}</ul></div>`,
+  };
+}
+
+function storyPage(s, i) {
+  const n = i + 2;
+  const num = `<div class="absolute bottom-4 left-0 right-0 text-center font-mono text-[9px] opacity-50">— ${n} —</div>`;
+
+  if (s.end) {
+    return {
+      cls: PAPER,
+      html: `<div class="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
+        <span class="text-xl opacity-60">✦</span>
+        <p class="font-serif text-lg italic opacity-70">To be continued…</p></div>`,
+    };
+  }
+
+  if (s.q) {
+    return {
+      cls: PAPER,
+      html: `<div class="relative flex h-full flex-col items-center justify-center p-8 text-center">
+        <p class="font-serif text-base italic leading-relaxed">${s.t}</p>${num}</div>`,
+    };
+  }
+
+  const dropCap = s.ch
+    ? "first-letter:float-left first-letter:mr-1 first-letter:text-4xl first-letter:font-bold first-letter:leading-[0.9]"
+    : "";
+  const heading = s.ch
+    ? `<div class="mb-4 text-center"><p class="font-serif text-xl italic">${s.ch}</p><div class="mx-auto mt-2 h-px w-12 bg-current opacity-30"></div></div>`
+    : "";
+
+  return {
+    cls: PAPER,
+    html: `<div class="relative h-full w-full p-6 pt-9">
+      <div class="absolute left-0 right-0 top-4 text-center font-mono text-[8px] tracking-[0.3em] opacity-40">ONCE UPON A...</div>
+      ${heading}
+      <p class="text-justify font-serif text-[11px] leading-[1.7] ${dropCap}">${s.t}</p>${num}</div>`,
+  };
+}
+
+const PAGES = [COVER_FRONT, indexPage(), ...STORY.map(storyPage), COVER_BACK];
+
+/* ---------- FlipBook ---------- */
+
+function FlipBook() {
+  const hostRef = useRef(null);
+  const flipRef = useRef(null);
+  const playingRef = useRef(true);
+  const lastTouch = useRef(0);
+
+  const [cur, setCur] = useState(1);
+  const [total, setTotal] = useState(PAGES.length);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    playingRef.current = playing;
+    if (playing) lastTouch.current = 0;
+  }, [playing]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer = null;
+    let observer = null;
+    let visible = true;
+    const host = hostRef.current;
+
+    // The library mutates the DOM, so the book node is created outside React
+    const book = document.createElement("div");
+    host.appendChild(book);
+
+    const markTouch = () => (lastTouch.current = Date.now());
+    host.addEventListener("pointerdown", markTouch);
+
+    loadPageFlip().then((PageFlip) => {
+      if (cancelled) return;
+
+      PAGES.forEach((p) => {
+        const el = document.createElement("div");
+        el.className = `page relative ${p.cls}`;
+        if (p.hard) el.dataset.density = "hard";
+        el.innerHTML = p.html;
+        book.appendChild(el);
+      });
+
+      const flip = new PageFlip(book, {
+        width: W,
+        height: H,
+        size: "fixed",
+        showCover: true,
+        drawShadow: true,
+        maxShadowOpacity: 0.6,
+        flippingTime: FLIP_TIME,
+        mobileScrollSupport: false,
+      });
+      flip.loadFromHTML(book.querySelectorAll(".page"));
+      flipRef.current = flip;
+
+      setTotal(flip.getPageCount());
+      setCur(flip.getCurrentPageIndex() + 1);
+      flip.on("flip", (e) => setCur(e.data + 1));
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setPlaying(false);
+      }
+
+      // Autoplay only while the book is on screen
+      observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), {
+        threshold: 0.3,
+      });
+      observer.observe(host);
+
+      const tick = () => {
+        const idle = Date.now() - lastTouch.current > PAUSE_AFTER_TOUCH;
+        if (playingRef.current && visible && !document.hidden && idle) {
+          if (flip.getCurrentPageIndex() >= flip.getPageCount() - 1) flip.flip(0);
+          else flip.flipNext();
+        }
+        timer = setTimeout(tick, FLIP_DELAY);
+      };
+      timer = setTimeout(tick, 1500);
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      observer?.disconnect();
+      host.removeEventListener("pointerdown", markTouch);
+      try {
+        flipRef.current?.destroy();
+      } catch {}
+      flipRef.current = null;
+      host.innerHTML = "";
+    };
+  }, []);
+
+  const manual = (fn) => {
+    lastTouch.current = Date.now();
+    fn();
+  };
+
+  const btn =
+    "rounded border border-amber-400/40 px-3 py-1 transition hover:bg-amber-400/10 active:scale-95";
+
+  return (
+    <div>
+      <div
+        ref={hostRef}
+        className="mx-auto drop-shadow-[12px_15px_35px_rgba(0,0,0,0.65)]"
+        style={{ width: W * 2, height: H, maxWidth: "100%" }}
+      />
+      <div className="mt-6 flex items-center justify-center gap-3 font-mono text-xs text-amber-400">
+        <button className={btn} onClick={() => manual(() => flipRef.current?.flipPrev())}>
+          ← Prev
+        </button>
+        <button className={btn} onClick={() => setPlaying((p) => !p)}>
+          {playing ? "⏸ Pause" : "▶ Play"}
+        </button>
+        <span className="w-14 text-center text-amber-100/60">
+          {cur} / {total}
+        </span>
+        <button className={btn} onClick={() => manual(() => flipRef.current?.flipNext())}>
+          Next →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Hero ---------- */
 
 const zones = [
   { id: "01", name: "Fantasy", genre: "FANTASY REALM", symbol: "✧", phrase: "Beyond the impossible", description: "Ancient magic, mythical creatures and kingdoms waiting to be discovered." },
   { id: "02", name: "Horror", genre: "HORROR REALM", symbol: "☾", phrase: "Dare to uncover", description: "Dark secrets, unsettling mysteries and stories that haunt your imagination." },
   { id: "03", name: "Sci-Fi", genre: "SCI-FI REALM", symbol: "⌘", phrase: "Beyond tomorrow", description: "Unknown galaxies, artificial intelligence and futures yet unwritten." },
   { id: "04", name: "Adventure", genre: "ADVENTURE REALM", symbol: "⟁", phrase: "Into the unknown", description: "Lost civilizations, daring quests and discoveries at every turn." },
-];
-
-
-const floaters = [
-  { pos: "left-[13%] top-[14%] -rotate-12", size: "h-16 w-16 sm:h-20 sm:w-20", border: "border-amber-400/40", sym: "✳", cls: "text-3xl text-amber-400", dy: -12, dur: 5 },
-  { pos: "right-[9%] top-[22%] rotate-12", size: "h-14 w-14 sm:h-16 sm:w-16", border: "border-amber-400/20", sym: "☾", cls: "text-2xl text-amber-200", dy: 12, dur: 6 },
-  { pos: "bottom-[15%] left-[17%] rotate-[8deg]", size: "h-14 w-14 sm:h-16 sm:w-16", border: "border-amber-400/20", sym: "⌘", cls: "text-2xl text-amber-200", dy: -10, dur: 5.5 },
-  { pos: "bottom-[13%] right-[15%] -rotate-[8deg]", size: "h-16 w-16 sm:h-20 sm:w-20", border: "border-amber-400/40", sym: "✧", cls: "text-3xl text-amber-400", dy: 11, dur: 6.5 },
 ];
 
 function Hero() {
@@ -38,13 +308,11 @@ function Hero() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#09090d] via-[#09090d]/90 to-[#09090d]/45" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-transparent to-[#09090d]/50" />
       </div>
-
-      {/* Glow */}
       <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 bg-[radial-gradient(circle,rgba(217,119,6,0.12),transparent_70%)]" />
       <div className="pointer-events-none absolute right-0 top-20 h-96 w-96 bg-[radial-gradient(circle,rgba(194,65,12,0.1),transparent_70%)]" />
 
       <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-4 lg:px-12 lg:pt-6">
-        {/* Top label */}
+        {/* Top bar */}
         <div className="flex items-center justify-between border-y border-amber-500/20 py-4">
           <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-amber-200/60 sm:text-xs">
             KAHANAI / STORY ENGINE
@@ -55,9 +323,8 @@ function Hero() {
           </span>
         </div>
 
-        {/* Main hero */}
+        {/* Main */}
         <div className="grid items-center gap-14 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-12">
-          {/* Left */}
           <div>
             <p className="mb-7 flex items-center gap-3 font-mono text-xs tracking-widest text-amber-400 sm:text-sm">
               <span className="h-px w-8 bg-amber-500/60" />
@@ -90,73 +357,20 @@ function Hero() {
               >
                 Enter the story lab
                 <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">
-                  ↗
+                  {/* logo */}
                 </span>
               </a>
               <span className="font-mono text-[10px] tracking-[0.2em] text-white/35">NO TWO STORIES ALIKE</span>
             </div>
           </div>
 
-          {/* Right: story composition */}
+          {/* Storybook */}
           <div className="relative mx-auto w-full max-w-md">
-            {/* Rings */}
-            <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-500/20">
-              <div className="absolute inset-0 animate-[spin_35s_linear_infinite] rounded-full border border-transparent border-t-amber-400/50 motion-reduce:animate-none" />
-            </div>
-            <div className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-amber-500/30">
-              <div className="absolute inset-0 animate-[spin_45s_linear_infinite_reverse] rounded-full border border-transparent border-b-amber-300/50 motion-reduce:animate-none" />
-            </div>
+            <motion.div {...float(-10, 7)}>
+              <FlipBook />
+            </motion.div>
 
-            <div className="relative flex aspect-square items-center justify-center">
-              {/* Floating symbols */}
-              {floaters.map((f) => (
-                <div key={f.sym} className={`absolute ${f.pos}`}>
-                  <motion.div
-                    className={`flex items-center justify-center border bg-[#17120f]/90 ${f.size} ${f.border}`}
-                    {...float(f.dy, f.dur)}
-                  >
-                    <span className={f.cls}>{f.sym}</span>
-                  </motion.div>
-                </div>
-              ))}
-
-              {/* Storybook */}
-              <motion.div className="relative z-10" {...float(-10, 7)}>
-                <div className="absolute inset-y-2 -right-3 w-full rounded-r-md border border-amber-200/30 bg-[#bda477] shadow-xl" />
-                <div className="absolute inset-y-1 -right-2 w-full rounded-r-md border border-amber-200/30 bg-[#e8d5aa]" />
-                <div className="absolute inset-y-0 -right-1 w-full rounded-r-md bg-[#d8c397]" />
-
-                <div className="relative flex h-64 w-48 flex-col items-center justify-center overflow-hidden rounded-r-md border border-amber-400/60 bg-gradient-to-br from-[#35200d] via-[#1b120c] to-[#09090d] text-center shadow-[12px_15px_35px_rgba(0,0,0,0.65)] transition-transform duration-500 hover:-translate-y-2 hover:-rotate-2 sm:h-72 sm:w-56">
-                  <div className="absolute inset-y-0 left-0 w-4 border-r border-amber-400/30 bg-gradient-to-r from-[#080706] via-[#291a0d] to-[#17100a]" />
-                  <div className="absolute inset-3 border border-amber-400/30" />
-                  <div className="absolute inset-[18px] border border-amber-200/10" />
-
-                  <span className="absolute top-7 animate-[spin_20s_linear_infinite] text-xl text-amber-400/80 motion-reduce:animate-none">
-                    ✦
-                  </span>
-                  <span className="absolute bottom-7 text-xl text-amber-400/80">✦</span>
-
-                  <div className="relative z-10 flex flex-col items-center pl-2">
-                    <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-amber-400">KahanAI presents</span>
-                    <div className="my-5 h-px w-20 bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
-                    <span className="font-serif text-3xl italic text-[#eee8dc] sm:text-4xl">Once</span>
-                    <span className="mt-1 font-serif text-2xl text-amber-300">upon a...</span>
-                    <div className="my-5 h-px w-20 bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
-                    <span className="font-mono text-[9px] tracking-[0.3em] text-amber-100/50">CHAPTER ZERO</span>
-                    <span className="mt-2 text-[8px] tracking-[0.25em] text-amber-100/35">YOUR STORY BEGINS</span>
-                  </div>
-                </div>
-              </motion.div>
-
-              <span className="absolute left-0 top-1/2 font-mono text-[10px] tracking-widest text-amber-100/40">
-                FIG. 001
-              </span>
-              <span className="absolute right-0 top-1/2 font-mono text-[10px] tracking-widest text-amber-100/40 [writing-mode:vertical-rl]">
-                IMAGINATION / INFINITE
-              </span>
-            </div>
-
-            <div className="mt-2 flex items-center justify-between border-t border-amber-500/20 pt-4 font-mono text-[9px] uppercase tracking-[0.15em] text-amber-100/40 sm:text-[10px] sm:tracking-[0.2em]">
+            <div className="mt-6 flex items-center justify-between border-t border-amber-500/20 pt-4 font-mono text-[9px] uppercase tracking-[0.15em] text-amber-100/40 sm:text-[10px] sm:tracking-[0.2em]">
               <span>One blank page</span>
               <span>Infinite outcomes ↗</span>
             </div>
@@ -181,7 +395,6 @@ function Hero() {
             </p>
           </div>
 
-          {/* Mobile */}
           <div className="grid grid-cols-2 gap-x-5 gap-y-6 pr-1.5 pt-4 sm:gap-8 sm:pr-0 xl:grid-cols-4">
             {zones.map((zone) => (
               <a
@@ -189,7 +402,7 @@ function Hero() {
                 href={`#zone-${zone.id}`}
                 className="group relative block transition-transform duration-300 active:scale-[0.97] sm:duration-500 sm:hover:-translate-y-2.5 sm:active:scale-[0.98]"
               >
-                {/* Pages behind the book */}
+                {/* Page stack */}
                 <div className="absolute inset-y-2 -right-1.5 w-full rounded-r-md border border-amber-200/30 bg-[#cbb58a] shadow-lg transition-transform duration-500 sm:inset-y-3 sm:-right-2 sm:group-hover:translate-x-2" />
                 <div className="absolute inset-y-1 -right-1 w-full rounded-r-md border border-amber-200/30 bg-[#e5d2a8]" />
 
