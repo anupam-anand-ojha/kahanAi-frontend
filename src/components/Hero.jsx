@@ -33,32 +33,88 @@ function loadPageFlip() {
 // Keep the number of entries odd so the total page count stays even.
 
 const STORY = [
-  { ch: "Chapter Zero", t: "Har kahani ek khaali panne se shuru hoti hai. Pehle sirf sannata hota hai, phir ek khayaal, aur phir ek shabd. Is kitaab ka pehla shabd tab likha gaya jab ek ladki ne raat ke aasmaan ko dekha aur socha, kya taare bhi kisi ka intezaar karte hain?" },
-  { t: "Us ladki ka naam Meera tha. Har garmi ki chhuttiyon mein wo apni naani ke gaon aati thi, jahan na shor tha, na jaldi. Bas khet, ek kuan, aur ek bargad ka ped jiski jadein gaon se bhi purani thi." },
-  { q: true, t: "“Kuch kahaniyan likhi nahi jaati, wo intezaar karti hain ki koi unhe dhoondh le.”" },
-  { ch: "Chapter 1 · Gaon", t: "Gaon mein raat ko bijli nahi hoti thi. Isliye aasmaan poora khul jaata tha, itna paas ki lagta tha haath uthao to taara chhu lo. Bachche chhat par let kar taare ginte, aur har taara unhe apna naam fusfusa kar batata." },
-  { t: "Naani roz shaam ko chulhe ke paas baithti aur kahaniyan sunati. Kabhi raajaon ki, kabhi bhoolon ki, aur kabhi ek aisi kitaab ki jo kisi ne kabhi padhi nahi, kyunki wo khud apne padhne wale ko chunti hai." },
-  { t: "Meera har baar hans deti thi. Par us raat, jab hawa achanak ruk gayi aur jhingur chup ho gaye, usne dekha ki bargad ke ped ke neeche kuch halka sa chamak raha hai, jaise zameen ne ek taara nigal liya ho." },
-  { t: "Wo daudkar neeche gayi. Jadon ke beech mitti thodi dhansi hui thi, aur uske andar kuch tha. Meera ne ghutne tek kar apne haathon se mitti hatayi, aur ek purane chamde ka kinara dikha." },
-  { q: true, t: "“Jo cheez tumhe dhoondhti hai, wo hamesha tumse pehle wahan pahunch jaati hai.”" },
-  { ch: "Chapter 2 · Kitaab", t: "Wo ek kitaab thi. Chamde ki jild, kinaron par sone ki haldi si lakeer, aur cover par ek chhota sa nishaan jo dhoop mein nahi, chaandni mein ghoom raha tha. Na naam tha, na lekhak ka pata." },
-  { t: "Meera ne use kholne ki koshish ki, par jild ne ek lamba saans sa liya aur apne aap khul gayi. Pehla panna kora tha. Doosra bhi. Phir teesre par ek line ubhri, jaise syahi neeche se tair kar upar aa rahi ho." },
-  { t: "Line kehti thi: jo ise padhega, kahani use khud likhegi. Meera haans padi. Par jaise hi usne panna palta, ped ke patte ek saath hil gaye, aur hawa mein kahin door se ghantiyon ki awaaz aayi." },
-  { t: "Har panna palatne par kuch badalta tha. Kabhi gaon ka rasta lamba ho jaata, kabhi kuan ka paani chandi jaisa chamakne lagta. Meera samajh gayi ki ye kitaab kahani sunati nahi, kahani banati hai." },
+  {
+    ch: "Chapter Zero",
+    t: "Har kahani ek khaali panne se shuru hoti hai. Pehle sirf sannata hota hai, phir ek khayaal, aur phir ek shabd. Is kitaab ka pehla shabd tab likha gaya jab ek ladki ne raat ke aasmaan ko dekha aur socha, kya taare bhi kisi ka intezaar karte hain?",
+  },
+  {
+    t: "Us ladki ka naam Meera tha. Har garmi ki chhuttiyon mein wo apni naani ke gaon aati thi, jahan na shor tha, na jaldi. Bas khet, ek kuan, aur ek bargad ka ped jiski jadein gaon se bhi purani thi.",
+  },
+  {
+    q: true,
+    t: "“Kuch kahaniyan likhi nahi jaati, wo intezaar karti hain ki koi unhe dhoondh le.”",
+  },
+  {
+    ch: "Chapter 1 · Gaon",
+    t: "Gaon mein raat ko bijli nahi hoti thi. Isliye aasmaan poora khul jaata tha, itna paas ki lagta tha haath uthao to taara chhu lo. Bachche chhat par let kar taare ginte, aur har taara unhe apna naam fusfusa kar batata.",
+  },
+  {
+    t: "Naani roz shaam ko chulhe ke paas baithti aur kahaniyan sunati. Kabhi raajaon ki, kabhi bhoolon ki, aur kabhi ek aisi kitaab ki jo kisi ne kabhi padhi nahi, kyunki wo khud apne padhne wale ko chunti hai.",
+  },
+  {
+    t: "Meera har baar hans deti thi. Par us raat, jab hawa achanak ruk gayi aur jhingur chup ho gaye, usne dekha ki bargad ke ped ke neeche kuch halka sa chamak raha hai, jaise zameen ne ek taara nigal liya ho.",
+  },
+  {
+    t: "Wo daudkar neeche gayi. Jadon ke beech mitti thodi dhansi hui thi, aur uske andar kuch tha. Meera ne ghutne tek kar apne haathon se mitti hatayi, aur ek purane chamde ka kinara dikha.",
+  },
+  {
+    q: true,
+    t: "“Jo cheez tumhe dhoondhti hai, wo hamesha tumse pehle wahan pahunch jaati hai.”",
+  },
+  {
+    ch: "Chapter 2 · Kitaab",
+    t: "Wo ek kitaab thi. Chamde ki jild, kinaron par sone ki haldi si lakeer, aur cover par ek chhota sa nishaan jo dhoop mein nahi, chaandni mein ghoom raha tha. Na naam tha, na lekhak ka pata.",
+  },
+  {
+    t: "Meera ne use kholne ki koshish ki, par jild ne ek lamba saans sa liya aur apne aap khul gayi. Pehla panna kora tha. Doosra bhi. Phir teesre par ek line ubhri, jaise syahi neeche se tair kar upar aa rahi ho.",
+  },
+  {
+    t: "Line kehti thi: jo ise padhega, kahani use khud likhegi. Meera haans padi. Par jaise hi usne panna palta, ped ke patte ek saath hil gaye, aur hawa mein kahin door se ghantiyon ki awaaz aayi.",
+  },
+  {
+    t: "Har panna palatne par kuch badalta tha. Kabhi gaon ka rasta lamba ho jaata, kabhi kuan ka paani chandi jaisa chamakne lagta. Meera samajh gayi ki ye kitaab kahani sunati nahi, kahani banati hai.",
+  },
   { q: true, t: "“Jo panna palta jaye, wahi kahani ka agla mod hai.”" },
-  { t: "Kitaab ke beech mein ek nakshaa tha. Ek patla chamakta raasta, jo gaon se shuru hota, nadi ke paar jata, aur phir aasmaan mein kahin kho jata tha. Raaste ke aakhir mein ek hi shabd likha tha: ghar." },
-  { ch: "Chapter 3 · Yatra", t: "Subah hone se pehle Meera ne apna jhola uthaya. Naani ke liye ek chhoti si chitthi chhodi, jisme sirf itna likha tha ki wo jaldi lautegi. Phir usne kitaab seene se lagayi aur raaste par pehla kadam rakha." },
-  { t: "Pehla kadam rakhte hi raasta ek patli roshni ban gaya. Wo kisi diye ki tarah uske aage aage chalta, aur jahan wo rukti, roshni bhi ruk jaati. Gaon peeche chhootta gaya, aur ped chhote hote hote ek bindu ban gaye." },
-  { t: "Nadi ke kinare ek budha malaah mila, jiski naav ulti dishaa mein behti thi. Usne kaha, is nadi mein paani aage nahi, yaadon ki taraf behta hai. Jisne jo kho diya, wo yahin se guzarta hai." },
-  { t: "Meera naav mein baithi. Paani mein usne apni naani ki hansi dekhi, apna pehla khilauna dekha, aur wo sab raatein jab usne taare ginte the. Har yaad ek lehar thi, aur har lehar ek panna palat deti thi." },
+  {
+    t: "Kitaab ke beech mein ek nakshaa tha. Ek patla chamakta raasta, jo gaon se shuru hota, nadi ke paar jata, aur phir aasmaan mein kahin kho jata tha. Raaste ke aakhir mein ek hi shabd likha tha: ghar.",
+  },
+  {
+    ch: "Chapter 3 · Yatra",
+    t: "Subah hone se pehle Meera ne apna jhola uthaya. Naani ke liye ek chhoti si chitthi chhodi, jisme sirf itna likha tha ki wo jaldi lautegi. Phir usne kitaab seene se lagayi aur raaste par pehla kadam rakha.",
+  },
+  {
+    t: "Pehla kadam rakhte hi raasta ek patli roshni ban gaya. Wo kisi diye ki tarah uske aage aage chalta, aur jahan wo rukti, roshni bhi ruk jaati. Gaon peeche chhootta gaya, aur ped chhote hote hote ek bindu ban gaye.",
+  },
+  {
+    t: "Nadi ke kinare ek budha malaah mila, jiski naav ulti dishaa mein behti thi. Usne kaha, is nadi mein paani aage nahi, yaadon ki taraf behta hai. Jisne jo kho diya, wo yahin se guzarta hai.",
+  },
+  {
+    t: "Meera naav mein baithi. Paani mein usne apni naani ki hansi dekhi, apna pehla khilauna dekha, aur wo sab raatein jab usne taare ginte the. Har yaad ek lehar thi, aur har lehar ek panna palat deti thi.",
+  },
   { q: true, t: "“Door jaana ho to pehle khud ko khona padta hai.”" },
-  { t: "Nadi ke paar pahaad the jo raat ko gungunate the. Unki gunjan mein ek dhun thi, jise Meera ne pehle kahin suna tha, par yaad nahi aa raha tha kahan. Phir achanak yaad aaya: yahi naani ki lori thi." },
-  { t: "Pahaad ki choti par pahunch kar usne aasmaan ki taraf haath badhaya. Taare ab sach mein itne paas the. Ek taara jhuka, uski hatheli par baitha, aur halke se bola: tumne bahut der laga di." },
-  { ch: "Chapter 4 · Waapsi", t: "Taare ne use bataya ki wo kitaab kabhi kisi ne nahi likhi thi. Har taara ek kahani tha, aur jab koi kahani padhne wala nahi bachta, to wo zameen par ek kitaab ban kar gir jaati hai." },
-  { t: "Meera ne poochha ki ab use kya karna hai. Taara muskuraya. Usne kaha, bas wahi, jo tum abhi tak karti aayi ho. Dekho, suno, aur apni kahani ko apne tareeke se aage badhne do." },
-  { t: "Waapsi ka raasta chhota tha, kyunki ab wo jaanti thi ki kahan jaana hai. Nadi seedhi behne lagi, pahaad jhuk kar raasta dikhane lage, aur door se bargad ka ped ek bade chhate ki tarah dikhai diya." },
-  { q: true, t: "“Ghar wo jagah nahi, jahan se tum nikle the. Ghar wo hai, jahan tum kahani sunane lauto.”" },
-  { t: "Gaon wahi tha, par taare ab usse apna dost maante the. Naani chhat par intezaar kar rahi thi. Meera ne kitaab unke haath mein rakhi aur kaha, ab ye aap sunaiye. Naani muskurayi, aur panna palta." },
+  {
+    t: "Nadi ke paar pahaad the jo raat ko gungunate the. Unki gunjan mein ek dhun thi, jise Meera ne pehle kahin suna tha, par yaad nahi aa raha tha kahan. Phir achanak yaad aaya: yahi naani ki lori thi.",
+  },
+  {
+    t: "Pahaad ki choti par pahunch kar usne aasmaan ki taraf haath badhaya. Taare ab sach mein itne paas the. Ek taara jhuka, uski hatheli par baitha, aur halke se bola: tumne bahut der laga di.",
+  },
+  {
+    ch: "Chapter 4 · Waapsi",
+    t: "Taare ne use bataya ki wo kitaab kabhi kisi ne nahi likhi thi. Har taara ek kahani tha, aur jab koi kahani padhne wala nahi bachta, to wo zameen par ek kitaab ban kar gir jaati hai.",
+  },
+  {
+    t: "Meera ne poochha ki ab use kya karna hai. Taara muskuraya. Usne kaha, bas wahi, jo tum abhi tak karti aayi ho. Dekho, suno, aur apni kahani ko apne tareeke se aage badhne do.",
+  },
+  {
+    t: "Waapsi ka raasta chhota tha, kyunki ab wo jaanti thi ki kahan jaana hai. Nadi seedhi behne lagi, pahaad jhuk kar raasta dikhane lage, aur door se bargad ka ped ek bade chhate ki tarah dikhai diya.",
+  },
+  {
+    q: true,
+    t: "“Ghar wo jagah nahi, jahan se tum nikle the. Ghar wo hai, jahan tum kahani sunane lauto.”",
+  },
+  {
+    t: "Gaon wahi tha, par taare ab usse apna dost maante the. Naani chhat par intezaar kar rahi thi. Meera ne kitaab unke haath mein rakhi aur kaha, ab ye aap sunaiye. Naani muskurayi, aur panna palta.",
+  },
   { end: true },
 ];
 
@@ -98,7 +154,7 @@ function indexPage() {
     .filter(Boolean)
     .map(
       (c) =>
-        `<li class="flex items-baseline justify-between gap-2"><span>${c.ch}</span><span class="flex-1 border-b border-dotted border-current opacity-30"></span><span class="opacity-60">${c.n}</span></li>`
+        `<li class="flex items-baseline justify-between gap-2"><span>${c.ch}</span><span class="flex-1 border-b border-dotted border-current opacity-30"></span><span class="opacity-60">${c.n}</span></li>`,
     )
     .join("");
 
@@ -214,15 +270,19 @@ function FlipBook() {
       }
 
       // Autoplay only while the book is on screen
-      observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), {
-        threshold: 0.3,
-      });
+      observer = new IntersectionObserver(
+        ([entry]) => (visible = entry.isIntersecting),
+        {
+          threshold: 0.3,
+        },
+      );
       observer.observe(host);
 
       const tick = () => {
         const idle = Date.now() - lastTouch.current > PAUSE_AFTER_TOUCH;
         if (playingRef.current && visible && !document.hidden && idle) {
-          if (flip.getCurrentPageIndex() >= flip.getPageCount() - 1) flip.flip(0);
+          if (flip.getCurrentPageIndex() >= flip.getPageCount() - 1)
+            flip.flip(0);
           else flip.flipNext();
         }
         timer = setTimeout(tick, FLIP_DELAY);
@@ -259,7 +319,10 @@ function FlipBook() {
         style={{ width: W * 2, height: H, maxWidth: "100%" }}
       />
       <div className="mt-6 flex items-center justify-center gap-3 font-mono text-xs text-amber-400">
-        <button className={btn} onClick={() => manual(() => flipRef.current?.flipPrev())}>
+        <button
+          className={btn}
+          onClick={() => manual(() => flipRef.current?.flipPrev())}
+        >
           ← Prev
         </button>
         <button className={btn} onClick={() => setPlaying((p) => !p)}>
@@ -268,7 +331,10 @@ function FlipBook() {
         <span className="w-14 text-center text-amber-100/60">
           {cur} / {total}
         </span>
-        <button className={btn} onClick={() => manual(() => flipRef.current?.flipNext())}>
+        <button
+          className={btn}
+          onClick={() => manual(() => flipRef.current?.flipNext())}
+        >
           Next →
         </button>
       </div>
@@ -279,10 +345,42 @@ function FlipBook() {
 /* ---------- Hero ---------- */
 
 const zones = [
-  { id: "01", name: "Fantasy", genre: "FANTASY REALM", symbol: "✧", phrase: "Beyond the impossible", description: "Ancient magic, mythical creatures and kingdoms waiting to be discovered." },
-  { id: "02", name: "Horror", genre: "HORROR REALM", symbol: "☾", phrase: "Dare to uncover", description: "Dark secrets, unsettling mysteries and stories that haunt your imagination." },
-  { id: "03", name: "Sci-Fi", genre: "SCI-FI REALM", symbol: "⌘", phrase: "Beyond tomorrow", description: "Unknown galaxies, artificial intelligence and futures yet unwritten." },
-  { id: "04", name: "Adventure", genre: "ADVENTURE REALM", symbol: "⟁", phrase: "Into the unknown", description: "Lost civilizations, daring quests and discoveries at every turn." },
+  {
+    id: "01",
+    name: "Fantasy",
+    genre: "FANTASY REALM",
+    symbol: "✧",
+    phrase: "Beyond the impossible",
+    description:
+      "Ancient magic, mythical creatures and kingdoms waiting to be discovered.",
+  },
+  {
+    id: "02",
+    name: "Horror",
+    genre: "HORROR REALM",
+    symbol: "☾",
+    phrase: "Dare to uncover",
+    description:
+      "Dark secrets, unsettling mysteries and stories that haunt your imagination.",
+  },
+  {
+    id: "03",
+    name: "Sci-Fi",
+    genre: "SCI-FI REALM",
+    symbol: "⌘",
+    phrase: "Beyond tomorrow",
+    description:
+      "Unknown galaxies, artificial intelligence and futures yet unwritten.",
+  },
+  {
+    id: "04",
+    name: "Adventure",
+    genre: "ADVENTURE REALM",
+    symbol: "⟁",
+    phrase: "Into the unknown",
+    description:
+      "Lost civilizations, daring quests and discoveries at every turn.",
+  },
 ];
 
 function Hero() {
@@ -297,7 +395,10 @@ function Hero() {
         };
 
   return (
-    <section id="home" className="relative overflow-hidden bg-[#09090d] text-[#eee8dc]">
+    <section
+      id="home"
+      className="relative overflow-hidden bg-[#09090d] text-[#eee8dc]"
+    >
       {/* Background */}
       <div className="pointer-events-none absolute inset-0">
         <img
@@ -334,7 +435,9 @@ function Hero() {
             <h1 className="text-6xl font-bold leading-[0.95] tracking-[-0.06em] sm:text-7xl lg:text-8xl">
               WHAT IF
               <br />
-              <span className="font-serif font-normal italic text-amber-400">you wrote</span>
+              <span className="font-serif font-normal italic text-amber-400">
+                you wrote
+              </span>
               <br />
               THE RULES?
             </h1>
@@ -346,8 +449,9 @@ function Hero() {
             </div>
 
             <p className="max-w-lg text-base leading-8 text-[#c5b9a5]/70 sm:text-lg">
-              A world where stories don't follow paths — they follow you. Pick a universe, invent a
-              possibility, and watch your imagination become a tale of its own.
+              A world where stories don't follow paths — they follow you. Pick a
+              universe, invent a possibility, and watch your imagination become
+              a tale of its own.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-5">
@@ -360,7 +464,9 @@ function Hero() {
                   {/* logo */}
                 </span>
               </a>
-              <span className="font-mono text-[10px] tracking-[0.2em] text-white/35">NO TWO STORIES ALIKE</span>
+              <span className="font-mono text-[10px] tracking-[0.2em] text-white/35">
+                NO TWO STORIES ALIKE
+              </span>
             </div>
           </div>
 
@@ -387,11 +493,14 @@ function Hero() {
               </div>
               <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
                 Choose your
-                <span className="mt-1 block font-serif font-normal italic text-amber-400">narrative</span>
+                <span className="mt-1 block font-serif font-normal italic text-amber-400">
+                  narrative
+                </span>
               </h2>
             </div>
             <p className="max-w-xs text-sm leading-6 text-[#c5b9a5]/60">
-              Every zone opens the door to a different reality. Choose a world and let your imagination take over.
+              Every zone opens the door to a different reality. Choose a world
+              and let your imagination take over.
             </p>
           </div>
 
@@ -425,7 +534,9 @@ function Hero() {
 
                     <div className="my-3 flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/30 transition duration-500 group-hover:rotate-[8deg] group-hover:scale-110 group-hover:border-amber-300/70 sm:my-8 sm:h-28 sm:w-28">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-amber-400/30 sm:h-20 sm:w-20">
-                        <span className="font-serif text-2xl text-amber-300 sm:text-5xl">{zone.symbol}</span>
+                        <span className="font-serif text-2xl text-amber-300 sm:text-5xl">
+                          {zone.symbol}
+                        </span>
                       </div>
                     </div>
 
@@ -451,13 +562,18 @@ function Hero() {
                         <span className="sm:hidden">OPEN</span>
                         <span className="hidden sm:inline">OPEN THE BOOK</span>
                       </span>
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-amber-400/30 text-xs text-amber-300 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 group-hover:border-amber-300 group-hover:bg-amber-400/10 sm:h-8 sm:w-8 sm:text-base">
+                      <a
+                        href="#create"
+                        className="flex h-6 w-6 items-center justify-center rounded-full border border-amber-400/30 text-xs text-amber-300 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 group-hover:border-amber-300 group-hover:bg-amber-400/10 sm:h-8 sm:w-8 sm:text-base"
+                      >
                         ↗
-                      </span>
+                      </a>
                     </div>
                   </div>
 
-                  <div className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-xs text-amber-400/50 sm:block">✦</div>
+                  <div className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-xs text-amber-400/50 sm:block">
+                    ✦
+                  </div>
                 </div>
               </a>
             ))}
