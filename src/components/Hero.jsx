@@ -29,8 +29,6 @@ function loadPageFlip() {
 }
 
 /* ---------- Story content ---------- */
-// ch: chapter start, q: quote page, end: closing page.
-// Keep the number of entries odd so the total page count stays even.
 
 const STORY = [
   {
