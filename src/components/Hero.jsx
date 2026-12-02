@@ -511,7 +511,7 @@ function Hero() {
                 href= "#create"
                 className="group relative block transition-transform duration-300 active:scale-[0.97] sm:duration-500 sm:hover:-translate-y-2.5 sm:active:scale-[0.98]"
               >
-                {/* Page stack */}
+                {/* Page stack  */}
                 <div className="absolute inset-y-2 -right-1.5 w-full rounded-r-md border border-amber-200/30 bg-[#cbb58a] shadow-lg transition-transform duration-500 sm:inset-y-3 sm:-right-2 sm:group-hover:translate-x-2" />
                 <div className="absolute inset-y-1 -right-1 w-full rounded-r-md border border-amber-200/30 bg-[#e5d2a8]" />
 
