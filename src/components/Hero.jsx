@@ -508,7 +508,7 @@ function Hero() {
             {zones.map((zone) => (
               <a
                 key={zone.id}
-                href={`#zone-${zone.id}`}
+                href= "#create"
                 className="group relative block transition-transform duration-300 active:scale-[0.97] sm:duration-500 sm:hover:-translate-y-2.5 sm:active:scale-[0.98]"
               >
                 {/* Page stack */}
@@ -562,12 +562,9 @@ function Hero() {
                         <span className="sm:hidden">OPEN</span>
                         <span className="hidden sm:inline">OPEN THE BOOK</span>
                       </span>
-                      <a
-                        href="#create"
-                        className="flex h-6 w-6 items-center justify-center rounded-full border border-amber-400/30 text-xs text-amber-300 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 group-hover:border-amber-300 group-hover:bg-amber-400/10 sm:h-8 sm:w-8 sm:text-base"
-                      >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-amber-400/30 text-xs text-amber-300 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 group-hover:border-amber-300 group-hover:bg-amber-400/10 sm:h-8 sm:w-8 sm:text-base">
                         ↗
-                      </a>
+                      </span>
                     </div>
                   </div>
 
