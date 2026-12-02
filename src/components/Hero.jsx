@@ -8,7 +8,7 @@ const PAGEFLIP_CDN =
 
 const W = 224; // page width
 const H = 288; // page height
-const FLIP_DELAY = 2800; // ms between auto flips
+const FLIP_DELAY = 1000; // ms between auto flips
 const FLIP_TIME = 800; // flip animation duration
 const PAUSE_AFTER_TOUCH = 4000; // autoplay pause after user interaction
 
