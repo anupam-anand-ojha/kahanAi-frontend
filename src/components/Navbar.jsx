@@ -201,7 +201,7 @@ function Navbar() {
               <span>↗</span>
             </a>
 
-            {/* Mobile menu button */}
+            {/* Mobile menu button*/}
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -214,11 +214,11 @@ function Navbar() {
             </button>
           </div>
 
-          {/* Corner details */}
+          {/* Corner details*/}
           <div className="pointer-events-none absolute left-1 top-1 h-4 w-4 border-l border-t border-[#9b753e]/70" />
           <div className="pointer-events-none absolute bottom-1 right-1 h-4 w-4 border-b border-r border-[#9b753e]/70" />
 
-          {/* Center ornament */}
+          {/* Center ornament*/}
           <div className="pointer-events-none absolute bottom-1 left-1/2 hidden -translate-x-1/2 text-[8px] tracking-[0.5em] text-[#93651f]/50 md:block">
             ✦ ───── ✦ ───── ✦
           </div>
