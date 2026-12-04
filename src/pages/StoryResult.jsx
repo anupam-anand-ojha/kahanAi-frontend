@@ -81,6 +81,7 @@ function StoryResult() {
           >
             Create Another Story ↗
           </button>
+          
         </div>
       </article>
     </main>
