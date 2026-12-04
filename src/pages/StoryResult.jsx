@@ -1,4 +1,3 @@
-
 import { useLocation, useNavigate } from "react-router-dom";
 
 function StoryResult() {
@@ -7,7 +6,13 @@ function StoryResult() {
 
   const storyData = location.state?.story;
 
-  
+  const rawStory = storyData?.story || "";
+  const title =
+    storyData?.title ||
+    rawStory.match(/(?:Title|शीर्षक)\s*:\s*(.+)/i)?.[1]?.trim() ||
+    "A New Tale Begins";
+  const storyText = rawStory.replace(/(?:Title|शीर्षक)\s*:.*\n?/i, "").trim();
+
   if (!storyData?.story) {
     return (
       <main className="min-h-screen bg-[#09090d] px-6 py-24 text-center text-[#eee8dc]">
@@ -15,9 +20,7 @@ function StoryResult() {
           THE STORY ARCHIVE
         </p>
 
-        <h1 className="mt-6 font-serif text-3xl">
-          No story found
-        </h1>
+        <h1 className="mt-6 font-serif text-3xl">No story found</h1>
 
         <p className="mt-4 text-sm text-[#c5b9a5]/60">
           Create a new story to begin your journey.
@@ -25,8 +28,9 @@ function StoryResult() {
 
         <button
           onClick={() => navigate("/")}
-          className="btn mt-8 rounded-none border-amber-400/50 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20" >
-         ← Back to KahanAI
+          className="btn mt-8 rounded-none border-amber-400/50 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20"
+        >
+          ← Back to KahanAI
         </button>
       </main>
     );
@@ -56,7 +60,7 @@ function StoryResult() {
           </p>
 
           <h1 className="mt-6 font-serif text-3xl italic leading-tight text-amber-100 sm:text-5xl">
-            {storyData.title || "A New Tale Begins"}
+            {title}
           </h1>
 
           <div className="mx-auto my-8 h-px w-24 bg-amber-400/50" />
@@ -69,7 +73,7 @@ function StoryResult() {
         <div className="my-12 border-t border-amber-500/10" />
 
         <div className="whitespace-pre-wrap font-serif text-base leading-9 text-[#e4d8c5]/85 sm:text-lg sm:leading-10">
-          {storyData.story}
+          {storyText}
         </div>
 
         <div className="mt-16 border-t border-amber-500/20 pt-8 text-center">
