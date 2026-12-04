@@ -26,12 +26,6 @@ function StoryResult() {
           Create a new story to begin your journey.
         </p>
 
-        <button
-          onClick={() => navigate("/")}
-          className="btn mt-8 rounded-none border-amber-400/50 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20"
-        >
-          ← Back to KahanAI
-        </button>
       </main>
     );
   }
@@ -43,10 +37,10 @@ function StoryResult() {
       <article className="relative mx-auto max-w-4xl border border-amber-500/20 bg-[#11100f] px-6 py-10 shadow-2xl sm:px-14 sm:py-16">
         <div className="mb-10 flex items-center justify-between border-b border-amber-500/20 pb-5">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate(-1)}
             className="font-serif text-lg text-amber-200 hover:text-amber-400"
           >
-            KahanAI
+            ← Back To KahanAI
           </button>
 
           <span className="font-mono text-[10px] tracking-[0.2em] text-amber-400/60">
