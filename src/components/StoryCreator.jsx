@@ -345,6 +345,7 @@ function StoryCreator() {
                     <div className="absolute inset-[17px] border" style={{ borderColor: `${foil}33` }} />
                     <Corners color={foil} />
 
+
                     <div className="relative flex h-full flex-col items-center justify-center px-8 text-center">
                       <span className="text-3xl" style={{ color: foil }}>✦</span>
                       <div className="my-5 h-px w-12" style={{ background: `${foil}99` }} />
@@ -354,6 +355,7 @@ function StoryCreator() {
                       <p className="mt-6 text-[8px] tracking-[0.4em]" style={{ color: foil }}>KAHANAI • MMXXVI</p>
                     </div>
                   </div>
+
 
                   {/* Spine */}
                   <div
@@ -380,6 +382,7 @@ function StoryCreator() {
                       KAHANAI
                     </span>
                   </div>
+
 
                   {/* Page edges (right) */}
                   <div
@@ -410,6 +413,7 @@ function StoryCreator() {
                   />
 
                   {/* Page edges (bottom) */}
+                  
                   <div
                     className="absolute border-x border-[#b7a17a]"
                     style={{
