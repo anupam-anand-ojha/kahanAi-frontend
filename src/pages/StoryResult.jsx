@@ -80,6 +80,7 @@ function StoryResult() {
             className="btn rounded-none border border-amber-400/50 bg-amber-500/10 px-8 text-amber-200 hover:bg-amber-500/20"
           >
             Create Another Story ↗
+            
           </button>
           
         </div>
