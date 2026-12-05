@@ -413,7 +413,7 @@ function StoryCreator() {
                   />
 
                   {/* Page edges (bottom) */}
-                  
+
                   <div
                     className="absolute border-x border-[#b7a17a]"
                     style={{
@@ -469,7 +469,7 @@ function StoryCreator() {
                     style={{ left: W - 52, top: H - 36 }}
                   />
 
-                  {/* Front cover: hinged on the spine, swings open while writing */}
+                  {/* Front cover */}
                   <motion.div
                     className="absolute inset-0"
                     style={{ transformStyle: "preserve-3d", transformOrigin: "0% 50%", z: T / 2 }}
