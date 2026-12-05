@@ -456,7 +456,7 @@ function MyStorie() {
           ))}
         </div>
 
-        {/* Swipe position dots (mobile only) */}
+        {/* Swipe position dots mobile  */}
         <div className="mt-3 flex justify-center gap-1 md:hidden">
           {stories.map((story, i) => (
             <button
