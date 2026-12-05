@@ -234,10 +234,8 @@ function BundleViewer({ story, onClose }) {
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
 /* A story shown as a tied bundle of pages (click to open)             */
-/* ------------------------------------------------------------------ */
+
 function StoryBundle({ story, onOpen }) {
   return (
     <button
