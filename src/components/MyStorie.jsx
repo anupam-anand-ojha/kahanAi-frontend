@@ -1,5 +1,5 @@
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -13,6 +13,11 @@ const stories = [
     symbol: "✧",
     description:
       "A fallen kingdom, a forgotten prophecy, and a power buried beneath the ashes.",
+    pages: [
+      "The kingdom of Valdren did not fall in a day. It burned slowly, one tower at a time, while the bells kept ringing for a king who was already gone.",
+      "Mira found the first line of the prophecy scratched into a melted sword hilt: 'What the fire hid, the fire will return.' She did not yet know it was written about her.",
+      "Beneath the throne room, under a foot of grey ash, something was breathing. The ground warmed at her touch, and the ash began to glow like embers waking up.",
+    ],
   },
   {
     id: "02",
@@ -21,6 +26,11 @@ const stories = [
     symbol: "☾",
     description:
       "Every night at 3 AM, someone knocks. The problem is, nobody lives upstairs.",
+    pages: [
+      "The first knock came at 3:00 AM. Three slow taps on the ceiling. Arjun assumed it was the pipes and went back to sleep.",
+      "On the fourth night he asked the landlord about the flat above. 'That floor has been sealed for years,' the man said, and he would not meet his eyes.",
+      "Tonight the knocking came from inside the wall beside his bed. Then, very softly, a voice: 'Please. Open the door. I can hear you breathing.'",
+    ],
   },
   {
     id: "03",
@@ -29,16 +39,273 @@ const stories = [
     symbol: "⌘",
     description:
       "A message arrives from the future, carrying a warning no one can explain.",
+    pages: [
+      "The signal appeared on every screen at the observatory at once: a single line of text, timestamped six years from now.",
+      "'Do not switch on the Meridian array.' Dr. Anaya read it three times. The sender ID was her own.",
+      "The array was scheduled to launch at dawn. She had one night to decide whether to trust a warning from herself, or to find out why she had sent it.",
+    ],
   },
 ];
 
 // Matches the gap-4 (16px) between cards in the mobile swipe row
 const CARD_GAP = 16;
 
+/* ------------------------------------------------------------------ */
+/* Bundle viewer: opens when a story is clicked, pages flip one by one */
+/* ------------------------------------------------------------------ */
+function BundleViewer({ story, onClose }) {
+  // Page 0 is the cover, then the story pages
+  const total = story.pages.length + 1;
+  const [current, setCurrent] = useState(0);
+  const stackRef = useRef(null);
+  const backdropRef = useRef(null);
+  const closeBtnRef = useRef(null);
+
+  const next = () => setCurrent((c) => Math.min(total - 1, c + 1));
+  const prev = () => setCurrent((c) => Math.max(0, c - 1));
+
+  // Opening animation: the bundle drops in and the pages settle
+  useLayoutEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const ctx = gsap.context(() => {
+      gsap.from(backdropRef.current, { opacity: 0, duration: 0.3 });
+      gsap.from(stackRef.current, {
+        y: 60,
+        scale: 0.85,
+        rotate: -4,
+        opacity: 0,
+        duration: 0.7,
+        ease: "back.out(1.4)",
+      });
+    });
+    return () => ctx.revert();
+  }, []);
+
+  // Keyboard, scroll lock, focus
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
+    };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeBtnRef.current?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const pageStyle = (i) => {
+    if (i < current) {
+      // Already turned: slide away to the left
+      return {
+        transform: "translateX(-115%) rotate(-12deg)",
+        opacity: 0,
+        pointerEvents: "none",
+        zIndex: total - i,
+      };
+    }
+    const d = Math.min(i - current, 3);
+    return {
+      transform: `translate(${d * 7}px, ${d * 5}px) rotate(${d * 1.6}deg)`,
+      opacity: i - current > 3 ? 0 : 1,
+      zIndex: total - i,
+      pointerEvents: i === current ? "auto" : "none",
+    };
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${story.title} pages`}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div
+        ref={backdropRef}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+      />
+
+      <div className="relative flex w-full max-w-md flex-col items-center">
+        <button
+          ref={closeBtnRef}
+          type="button"
+          onClick={onClose}
+          className="btn btn-ghost btn-sm absolute -top-12 right-0 text-[#eee8dc]/70 hover:text-amber-300"
+        >
+          Close ✕
+        </button>
+
+        {/* Page stack */}
+        <div
+          ref={stackRef}
+          className="relative h-[430px] w-full max-w-[320px] sm:h-[470px] sm:max-w-[350px]"
+        >
+          {Array.from({ length: total }).map((_, i) => (
+            <div
+              key={i}
+              style={pageStyle(i)}
+              className="absolute inset-0 flex flex-col overflow-hidden border border-[#e0c69a]/70 bg-gradient-to-br from-[#ead8b5] via-[#d7bd91] to-[#b99b6d] px-7 py-8 text-[#493522] shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-all duration-500 ease-out"
+            >
+              <div className="pointer-events-none absolute inset-2.5 border border-[#795d3b]/35" />
+              <div className="pointer-events-none absolute inset-4 border border-[#795d3b]/15" />
+
+              {i === 0 ? (
+                <div className="relative flex flex-1 flex-col items-center justify-center text-center">
+                  <span className="font-mono text-[9px] tracking-[0.35em] text-[#755a3c]/80">
+                    THE LOST CHRONICLES
+                  </span>
+                  <div className="my-4 h-px w-16 bg-[#795d3b]/50" />
+                  <span className="font-serif text-6xl leading-none">
+                    {story.symbol}
+                  </span>
+                  <h3 className="mt-5 font-serif text-2xl font-bold leading-tight">
+                    {story.title}
+                  </h3>
+                  <span className="mt-3 font-mono text-[9px] tracking-[0.3em] text-[#755a3c]/80">
+                    {story.zone}
+                  </span>
+                  <p className="mt-8 text-xs italic text-[#755a3c]/80">
+                    Turn the page to begin
+                  </p>
+                </div>
+              ) : (
+                <div className="relative flex flex-1 flex-col">
+                  <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.25em] text-[#755a3c]/70">
+                    <span>{story.title}</span>
+                    <span>
+                      {i} / {total - 1}
+                    </span>
+                  </div>
+                  <div className="my-4 h-px w-full bg-[#795d3b]/30" />
+                  <p className="font-serif text-lg leading-8 sm:text-xl sm:leading-9">
+                    {story.pages[i - 1]}
+                  </p>
+
+                  {i === total - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        document
+                          .getElementById("create")
+                          ?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className="btn btn-sm mt-auto self-start border-[#493522] bg-[#493522] text-[#ead8b5] hover:bg-[#2f2113]"
+                    >
+                      Create a similar story ↗
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Controls */}
+        <div className="mt-8 flex items-center gap-4 text-[#eee8dc]">
+          <button
+            type="button"
+            onClick={prev}
+            disabled={current === 0}
+            className="btn btn-outline btn-sm border-amber-400/40 text-amber-300 disabled:opacity-30"
+          >
+            ← Previous
+          </button>
+          <span className="font-mono text-xs tracking-widest text-[#eee8dc]/50">
+            {current + 1} / {total}
+          </span>
+          <button
+            type="button"
+            onClick={next}
+            disabled={current === total - 1}
+            className="btn btn-sm border-amber-400 bg-amber-400 text-black hover:bg-amber-300 disabled:opacity-30"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* A story shown as a tied bundle of pages (click to open)             */
+/* ------------------------------------------------------------------ */
+function StoryBundle({ story, onOpen }) {
+  return (
+    <button
+      type="button"
+      data-story-card
+      onClick={() => onOpen(story)}
+      aria-label={`Open ${story.title}`}
+      className="group w-[78%] shrink-0 snap-center text-left md:w-auto md:shrink"
+    >
+      {/* Bundle of pages */}
+      <div className="relative flex h-[260px] items-center justify-center overflow-hidden rounded-box border border-amber-200/10 bg-[radial-gradient(ellipse_at_center,_#38271f_0%,_#171218_55%,_#09090d_100%)] transition-colors duration-500 group-hover:border-amber-400/40 md:h-[300px]">
+        <div className="absolute h-44 w-44 rounded-full bg-amber-500/10 blur-[70px] transition-all duration-700 group-hover:bg-amber-400/20" />
+
+        {/* Back pages (fan out slightly on hover) */}
+        <div className="absolute h-44 w-36 translate-x-7 translate-y-1 rotate-[13deg] border border-[#a98a60]/50 bg-[#b69b74] shadow-xl transition-all duration-700 group-hover:translate-x-12 group-hover:rotate-[18deg]" />
+        <div className="absolute h-48 w-36 -translate-x-7 rotate-[-12deg] border border-[#d2b58a]/50 bg-[#d0b58d] shadow-2xl transition-all duration-700 group-hover:-translate-x-12 group-hover:rotate-[-17deg]" />
+
+        {/* Top page (cover) */}
+        <div className="relative flex h-52 w-40 -rotate-2 flex-col items-center overflow-hidden border border-[#e0c69a]/70 bg-gradient-to-br from-[#ead8b5] via-[#d7bd91] to-[#b99b6d] px-5 py-5 shadow-[0_20px_45px_rgba(0,0,0,0.55)] transition-all duration-700 group-hover:-translate-y-3 group-hover:rotate-0">
+          <div className="absolute inset-2 border border-[#795d3b]/35" />
+          <span className="font-mono text-[7px] tracking-[0.35em] text-[#755a3c]/70">
+            THE LOST CHRONICLES
+          </span>
+          <div className="my-3 h-px w-12 bg-[#795d3b]/50" />
+          <span className="font-serif text-4xl leading-none text-[#493522]">
+            {story.symbol}
+          </span>
+          <h3 className="mt-2 text-center font-serif text-sm font-bold text-[#493522]">
+            {story.title}
+          </h3>
+          <span className="mt-2 font-mono text-[7px] tracking-[0.25em] text-[#755a3c]/70">
+            {story.pages.length} PAGES
+          </span>
+
+          {/* Binding string */}
+          <div className="absolute inset-x-0 bottom-9 h-1.5 bg-[#6b4a2b]/70" />
+          <div className="absolute bottom-7 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border border-[#6b4a2b] bg-[#8a2f2a]" />
+        </div>
+      </div>
+
+      {/* Info */}
+      <div className="px-1 pt-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-serif text-xl font-bold text-[#eee8dc] transition-colors group-hover:text-amber-300 md:text-2xl">
+            {story.title}
+          </h3>
+          <span className="badge badge-outline border-amber-400/30 text-amber-300">
+            {story.zone}
+          </span>
+        </div>
+        <p className="mt-2 text-xs leading-6 text-[#eee8dc]/50 md:text-sm md:leading-7">
+          {story.description}
+        </p>
+        <span className="mt-3 inline-block text-sm text-amber-400">
+          Open pages ↗
+        </span>
+      </div>
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
 function MyStorie() {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
   const [active, setActive] = useState(0);
+  const [openStory, setOpenStory] = useState(null);
 
   const cardStep = () => {
     const el = trackRef.current;
@@ -58,7 +325,6 @@ function MyStorie() {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      // Section heading
       gsap.from("[data-library-heading]", {
         y: 45,
         opacity: 0,
@@ -72,7 +338,6 @@ function MyStorie() {
         },
       });
 
-      // New story button
       gsap.from("[data-library-button]", {
         x: 35,
         opacity: 0,
@@ -85,7 +350,6 @@ function MyStorie() {
         },
       });
 
-      // Archive notice
       gsap.from("[data-archive-notice]", {
         y: 45,
         opacity: 0,
@@ -98,7 +362,6 @@ function MyStorie() {
         },
       });
 
-      // Bottom quote
       gsap.from("[data-library-footer]", {
         y: 35,
         opacity: 0,
@@ -111,7 +374,6 @@ function MyStorie() {
         },
       });
 
-      // Ambient glow
       gsap.from("[data-library-glow]", {
         opacity: 0,
         scale: 0.6,
@@ -182,139 +444,15 @@ function MyStorie() {
           </a>
         </div>
 
-        {/* Story Cards: swipe row on mobile, grid from md up */}
+        {/* Story bundles: swipe row on mobile, grid from md up */}
         <div
           ref={trackRef}
           onScroll={handleScroll}
           data-story-grid
-          className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3"
+          className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3"
         >
           {stories.map((story) => (
-            <article
-              key={story.id}
-              data-story-card
-              className="card group w-[78%] shrink-0 snap-center overflow-hidden border border-white/10 bg-[#111016] transition-all duration-500 md:w-auto md:shrink md:hover:-translate-y-2 md:hover:border-amber-400/40 md:hover:shadow-[0_20px_60px_rgba(180,120,35,0.08)]"
-              style={{ transformPerspective: "1000px" }}
-            >
-              <div className="card-body gap-3 p-4 md:gap-5 md:p-7">
-                {/* Card Header */}
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] tracking-[0.2em] text-amber-400/60 md:text-xs">
-                    ARCHIVE / {story.id}
-                  </span>
-
-                  <span className="badge badge-outline border-amber-400/30 text-amber-300">
-                    {story.zone}
-                  </span>
-                </div>
-
-                {/* Ancient Pages Bundle */}
-                <div
-                  data-story-pages
-                  className="group/pages relative flex h-[170px] items-center justify-center overflow-hidden rounded-box border border-amber-200/10 bg-[radial-gradient(ellipse_at_center,_#38271f_0%,_#171218_55%,_#09090d_100%)] md:h-60"
-                >
-                  {/* Ambient Glow */}
-                  <div className="absolute h-32 w-32 rounded-full bg-amber-500/10 blur-[50px] transition-all duration-700 group-hover/pages:bg-amber-400/20 md:h-44 md:w-44 md:blur-[70px]" />
-
-                  {/* Back Page */}
-                  <div className="absolute h-[120px] w-[92px] translate-x-6 translate-y-0.5 rotate-[13deg] border border-[#a98a60]/50 bg-[#b69b74] shadow-xl transition-all duration-700 md:h-44 md:w-36 md:translate-x-7 md:translate-y-1 md:group-hover/pages:translate-x-12 md:group-hover/pages:rotate-[18deg]">
-                    <div className="absolute inset-2 border border-[#60472e]/20" />
-                    <div className="space-y-2 p-3 opacity-40 md:space-y-3 md:p-5">
-                      <div className="mx-auto h-px w-10 bg-[#493522]" />
-                      <div className="h-px w-full bg-[#493522]" />
-                      <div className="h-px w-5/6 bg-[#493522]" />
-                      <div className="h-px w-full bg-[#493522]" />
-                      <div className="h-px w-4/5 bg-[#493522]" />
-                      <div className="h-px w-full bg-[#493522]" />
-                    </div>
-                  </div>
-
-                  {/* Second Page */}
-                  <div className="absolute h-[130px] w-[92px] -translate-x-6 rotate-[-12deg] border border-[#d2b58a]/50 bg-[#d0b58d] shadow-2xl transition-all duration-700 md:h-48 md:w-36 md:-translate-x-7 md:group-hover/pages:-translate-x-12 md:group-hover/pages:rotate-[-17deg]">
-                    <div className="absolute inset-2 border border-[#755a3c]/25" />
-                    <div className="space-y-2 p-3 opacity-35 md:space-y-3 md:p-5">
-                      <div className="h-px w-full bg-[#493522]" />
-                      <div className="h-px w-4/5 bg-[#493522]" />
-                      <div className="h-px w-full bg-[#493522]" />
-                      <div className="h-px w-5/6 bg-[#493522]" />
-                      <div className="h-px w-full bg-[#493522]" />
-                      <div className="h-px w-3/4 bg-[#493522]" />
-                    </div>
-                  </div>
-
-                  {/* Main Ancient Parchment */}
-                  <div className="relative flex h-[140px] w-[106px] -rotate-2 flex-col items-center overflow-hidden border border-[#e0c69a]/70 bg-gradient-to-br from-[#ead8b5] via-[#d7bd91] to-[#b99b6d] px-3 py-3 shadow-[0_14px_30px_rgba(0,0,0,0.55)] transition-all duration-700 md:h-52 md:w-40 md:px-5 md:py-5 md:shadow-[0_20px_45px_rgba(0,0,0,0.55)] md:group-hover/pages:-translate-y-3 md:group-hover/pages:rotate-0">
-                    {/* Paper Border */}
-                    <div className="absolute inset-1.5 border border-[#795d3b]/35 md:inset-2" />
-                    <div className="absolute inset-2.5 border border-[#795d3b]/15 md:inset-3" />
-
-                    {/* Paper Details */}
-                    <span className="font-mono text-[5px] tracking-[0.3em] text-[#755a3c]/70 md:text-[7px] md:tracking-[0.35em]">
-                      THE LOST CHRONICLES
-                    </span>
-
-                    <div className="my-1.5 h-px w-8 bg-[#795d3b]/50 md:my-3 md:w-12" />
-
-                    <span className="font-serif text-3xl leading-none text-[#493522] md:text-4xl">
-                      {story.symbol}
-                    </span>
-
-                    <h3 className="mt-1.5 text-center font-serif text-[10px] font-bold leading-3 text-[#493522] md:mt-2 md:text-sm md:leading-normal">
-                      {story.title}
-                    </h3>
-
-                    <span className="mt-1 font-mono text-[5px] tracking-[0.2em] text-[#755a3c]/70 md:mt-2 md:text-[7px] md:tracking-[0.25em]">
-                      CHAPTER {story.id}
-                    </span>
-
-                    {/* Written Lines */}
-                    <div className="mt-2 w-full space-y-1 opacity-35 md:mt-3 md:space-y-1.5">
-                      <div className="h-px w-full bg-[#493522]" />
-                      <div className="h-px w-5/6 bg-[#493522]" />
-                      <div className="h-px w-full bg-[#493522]" />
-                    </div>
-
-                    {/* Folded Corner */}
-                    <div className="absolute right-0 top-0 h-4 w-4 border-b border-l border-[#795d3b]/30 bg-[#b99b6d] shadow-[-2px_2px_5px_rgba(0,0,0,0.15)] md:h-6 md:w-6" />
-                  </div>
-
-                  {/* Bottom Caption */}
-                  <span className="absolute bottom-2 hidden font-mono text-[8px] tracking-[0.35em] text-amber-100/35 md:block">
-                    FRAGMENTS OF ANOTHER WORLD
-                  </span>
-                </div>
-
-                {/* Story Information */}
-                <div>
-                  <h3 className="font-serif text-xl font-bold leading-snug text-[#eee8dc] transition-colors group-hover:text-amber-300 md:text-2xl">
-                    {story.title}
-                  </h3>
-
-                  <p className="mt-2 text-xs leading-6 text-[#eee8dc]/50 md:mt-3 md:min-h-20 md:text-sm md:leading-7">
-                    {story.description}
-                  </p>
-                </div>
-
-                {/* Card Footer */}
-                <div className="card-actions mt-auto items-center justify-between border-t border-white/10 pt-3 md:pt-5">
-                  <span className="font-mono text-[9px] tracking-[0.2em] text-amber-400/50 md:text-[10px]">
-                    STORY CONCEPT
-                  </span>
-
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm text-amber-400 hover:bg-amber-400/10"
-                    onClick={() =>
-                      document.getElementById("create")?.scrollIntoView({
-                        behavior: "smooth",
-                      })
-                    }
-                  >
-                    Create Similar <span>↗</span>
-                  </button>
-                </div>
-              </div>
-            </article>
+            <StoryBundle key={story.id} story={story} onOpen={setOpenStory} />
           ))}
         </div>
 
@@ -338,7 +476,7 @@ function MyStorie() {
           ))}
         </div>
 
-        {/* Archive Notice  */}
+        {/* Archive Notice */}
         <div
           data-archive-notice
           className="alert mt-8 border border-amber-400/15 bg-[#111016] text-[#eee8dc] md:mt-10"
@@ -357,7 +495,7 @@ function MyStorie() {
           </div>
         </div>
 
-        {/* Bottom Decoration  */}
+        {/* Bottom Decoration */}
         <div data-library-footer className="mt-12 text-center md:mt-14">
           <p className="font-serif text-xl italic text-[#eee8dc]/40">
             Some stories are too special to be forgotten.
@@ -365,6 +503,15 @@ function MyStorie() {
           <div className="mt-5 text-amber-400">✦</div>
         </div>
       </div>
+
+      {/* Opened bundle */}
+      {openStory && (
+        <BundleViewer
+          key={openStory.id}
+          story={openStory}
+          onClose={() => setOpenStory(null)}
+        />
+      )}
     </section>
   );
 }
