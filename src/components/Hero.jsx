@@ -348,6 +348,8 @@ function FlipBook() {
 
 /* ---------- Zones ---------- */
 
+// Tobacco suede covers with dark ink stamping (vintage brown). Each book is a
+// slightly different depth; foil is the dark ink colour used for all text.
 const zones = [
   {
     id: "01",
@@ -360,11 +362,12 @@ const zones = [
       "Ancient magic, mythical creatures and kingdoms waiting to be discovered.",
     teaser: "The crown was never lost. It was waiting for you.",
     theme: {
-      front: "linear-gradient(135deg,#d9bf86 0%,#c2a368 50%,#9c8049 100%)",
-      spine: "linear-gradient(90deg,#6b4f2d,#8f7142,#5c4325)",
-      foil: "#4a3318",
-      glow: "rgba(180,120,40,0.18)",
-      ribbon: "#7a2e1d",
+      front: "linear-gradient(135deg,#9a6f40 0%,#7a5530 50%,#523a20 100%)",
+      spine: "linear-gradient(90deg,#3a2812,#7a5530,#2e1f0e)",
+      foil: "#2a1a0c", // dark ink: borders, emblem, small ornaments
+      text: "#f6ead0", // cream: all readable text
+      glow: "rgba(160,110,50,0.18)",
+      ribbon: "#6b2418",
     },
   },
   {
@@ -378,11 +381,12 @@ const zones = [
       "Dark secrets, unsettling mysteries and stories that haunt your imagination.",
     teaser: "Do not answer the door. It already knows your name.",
     theme: {
-      front: "linear-gradient(135deg,#b69a74 0%,#9a7d57 50%,#73583a 100%)",
-      spine: "linear-gradient(90deg,#4a3623,#6e5236,#3d2c1c)",
-      foil: "#24150b",
-      glow: "rgba(180,120,40,0.18)",
-      ribbon: "#7a2e1d",
+      front: "linear-gradient(135deg,#8b6637 0%,#6e4c2a 50%,#4a3319 100%)",
+      spine: "linear-gradient(90deg,#3a2812,#6e4c2a,#2e1f0e)",
+      foil: "#24160a", // dark ink: borders, emblem, small ornaments
+      text: "#f6ead0", // cream: all readable text
+      glow: "rgba(160,110,50,0.18)",
+      ribbon: "#6b2418",
     },
   },
   {
@@ -396,11 +400,12 @@ const zones = [
       "Unknown galaxies, artificial intelligence and futures yet unwritten.",
     teaser: "Signal received from a star that died ten years ago.",
     theme: {
-      front: "linear-gradient(135deg,#cfc4aa 0%,#b4a78a 50%,#8d8167 100%)",
-      spine: "linear-gradient(90deg,#5a5242,#7d7358,#4b4435)",
-      foil: "#35322b",
-      glow: "rgba(180,120,40,0.18)",
-      ribbon: "#7a2e1d",
+      front: "linear-gradient(135deg,#a07545 0%,#82592f 50%,#583d22 100%)",
+      spine: "linear-gradient(90deg,#3a2812,#82592f,#2e1f0e)",
+      foil: "#2e1d0e", // dark ink: borders, emblem, small ornaments
+      text: "#f6ead0", // cream: all readable text
+      glow: "rgba(160,110,50,0.18)",
+      ribbon: "#6b2418",
     },
   },
   {
@@ -414,11 +419,12 @@ const zones = [
       "Lost civilizations, daring quests and discoveries at every turn.",
     teaser: "The map ends here. Your story does not.",
     theme: {
-      front: "linear-gradient(135deg,#cf9f66 0%,#b3834a 50%,#8a6232 100%)",
-      spine: "linear-gradient(90deg,#5e3d1d,#8a5c2c,#4d3118)",
-      foil: "#3d2410",
-      glow: "rgba(180,120,40,0.18)",
-      ribbon: "#7a2e1d",
+      front: "linear-gradient(135deg,#81603a 0%,#644628 50%,#43301a 100%)",
+      spine: "linear-gradient(90deg,#3a2812,#644628,#2e1f0e)",
+      foil: "#22150a", // dark ink: borders, emblem, small ornaments
+      text: "#f6ead0", // cream: all readable text
+      glow: "rgba(160,110,50,0.18)",
+      ribbon: "#6b2418",
     },
   },
 ];
