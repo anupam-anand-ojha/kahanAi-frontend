@@ -98,7 +98,7 @@ const loadingLines = [
 ];
 
 const initialForm = {
-  genre: "Fantasy",
+  genre: "Adventure",
   theme: "",
   characters: "",
   language: "English",
