@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
-/* ---------- Config ---------- */
 
 const PAGEFLIP_CDN =
   "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js";
@@ -340,46 +346,355 @@ function FlipBook() {
   );
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Zones ---------- */
 
+// Each zone has its own leather, foil, glow, bookmark and a teaser first page
 const zones = [
   {
     id: "01",
     name: "Fantasy",
+    kind: "fantasy",
     genre: "FANTASY REALM",
     symbol: "✧",
     phrase: "Beyond the impossible",
     description:
       "Ancient magic, mythical creatures and kingdoms waiting to be discovered.",
+    teaser: "The crown was never lost. It was waiting for you.",
+    theme: {
+      front: "linear-gradient(135deg,#235746 0%,#12342b 50%,#09130f 100%)",
+      spine: "linear-gradient(90deg,#06100c,#24604c,#0d231c)",
+      foil: "#e3c77f",
+      glow: "rgba(52,211,153,0.2)",
+      ribbon: "#b9893a",
+    },
   },
   {
     id: "02",
     name: "Horror",
+    kind: "horror",
     genre: "HORROR REALM",
     symbol: "☾",
     phrase: "Dare to uncover",
     description:
       "Dark secrets, unsettling mysteries and stories that haunt your imagination.",
+    teaser: "Do not answer the door. It already knows your name.",
+    theme: {
+      front: "linear-gradient(135deg,#5e121a 0%,#32090d 50%,#120405 100%)",
+      spine: "linear-gradient(90deg,#0f0304,#6d1a20,#220709)",
+      foil: "#d9c7b0",
+      glow: "rgba(220,38,38,0.2)",
+      ribbon: "#8b1c1c",
+    },
   },
   {
     id: "03",
     name: "Sci-Fi",
+    kind: "scifi",
     genre: "SCI-FI REALM",
     symbol: "⌘",
     phrase: "Beyond tomorrow",
     description:
       "Unknown galaxies, artificial intelligence and futures yet unwritten.",
+    teaser: "Signal received from a star that died ten years ago.",
+    theme: {
+      front: "linear-gradient(135deg,#1a3563 0%,#0c1b38 50%,#050b18 100%)",
+      spine: "linear-gradient(90deg,#040813,#1d3d73,#09132a)",
+      foil: "#7dd3fc",
+      glow: "rgba(56,189,248,0.2)",
+      ribbon: "#0e7490",
+    },
   },
   {
     id: "04",
     name: "Adventure",
+    kind: "adventure",
     genre: "ADVENTURE REALM",
     symbol: "⟁",
     phrase: "Into the unknown",
     description:
       "Lost civilizations, daring quests and discoveries at every turn.",
+    teaser: "The map ends here. Your story does not.",
+    theme: {
+      front: "linear-gradient(135deg,#7a431d 0%,#472612 50%,#1f1008 100%)",
+      spine: "linear-gradient(90deg,#150a05,#7d4620,#2c180c)",
+      foil: "#f0b24a",
+      glow: "rgba(249,115,22,0.2)",
+      ribbon: "#9a3412",
+    },
   },
 ];
+
+const sparkles = [
+  { cls: "-top-1 left-1", d: 0 },
+  { cls: "top-3 -right-1.5", d: 0.8 },
+  { cls: "-bottom-1 left-6", d: 1.5 },
+];
+
+// Genre emblem: every genre moves differently
+function Emblem({ zone, reduce }) {
+  const { foil } = zone.theme;
+  const k = zone.kind;
+
+  let symbolMotion = {};
+  if (!reduce) {
+    if (k === "horror")
+      symbolMotion = {
+        animate: { opacity: [1, 0.3, 1, 0.7, 0.2, 1] },
+        transition: {
+          duration: 4,
+          repeat: Infinity,
+          times: [0, 0.1, 0.2, 0.5, 0.55, 1],
+        },
+      };
+    else if (k === "adventure")
+      symbolMotion = {
+        animate: { rotate: [-14, 14, -14] },
+        transition: { duration: 5, repeat: Infinity, ease: "easeInOut" },
+      };
+    else if (k === "fantasy")
+      symbolMotion = {
+        animate: { scale: [1, 1.12, 1] },
+        transition: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+      };
+  }
+
+  return (
+    <div
+      className="relative my-3 flex h-14 w-14 items-center justify-center rounded-full border transition duration-500 group-hover:scale-110 sm:my-8 sm:h-28 sm:w-28"
+      style={{ borderColor: `${foil}59`, boxShadow: `0 0 26px ${foil}1f` }}
+    >
+      <motion.div
+        className="absolute inset-1.5 rounded-full border border-dashed sm:inset-2.5"
+        style={{ borderColor: `${foil}59` }}
+        {...(reduce
+          ? {}
+          : {
+              animate: { rotate: k === "adventure" ? -360 : 360 },
+              transition: { duration: 24, repeat: Infinity, ease: "linear" },
+            })}
+      />
+
+      <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full sm:h-20 sm:w-20">
+        <motion.span
+          className="font-serif text-2xl sm:text-5xl"
+          style={{ color: foil }}
+          {...symbolMotion}
+        >
+          {zone.symbol}
+        </motion.span>
+
+        {k === "scifi" && !reduce && (
+          <motion.div
+            className="absolute inset-x-0 h-px"
+            style={{ background: foil, boxShadow: `0 0 8px ${foil}` }}
+            animate={{ top: ["0%", "100%"] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
+          />
+        )}
+      </div>
+
+      {k === "fantasy" &&
+        !reduce &&
+        sparkles.map((s) => (
+          <motion.span
+            key={s.cls}
+            className={`absolute text-[8px] sm:text-xs ${s.cls}`}
+            style={{ color: foil }}
+            animate={{ opacity: [0, 1, 0], scale: [0.5, 1.3, 0.5] }}
+            transition={{ duration: 2.4, delay: s.d, repeat: Infinity }}
+          >
+            ✦
+          </motion.span>
+        ))}
+    </div>
+  );
+}
+
+function ZoneBook({ zone }) {
+  const reduce = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const { foil } = zone.theme;
+
+  // Pointer position (-0.5 to 0.5) drives tilt and glare
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const spring = { stiffness: 150, damping: 18 };
+  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-12, 12]), spring);
+  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), spring);
+  const gx = useTransform(mx, [-0.5, 0.5], [0, 100]);
+  const gy = useTransform(my, [-0.5, 0.5], [0, 100]);
+  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.17), transparent 50%)`;
+
+  const onEnter = (e) => {
+    if (e.pointerType === "mouse") setOpen(true);
+  };
+  const onMove = (e) => {
+    if (reduce || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const onLeave = () => {
+    mx.set(0);
+    my.set(0);
+    setOpen(false);
+  };
+
+  // Short sound only when the zone is chosen; tell the creator which genre
+  const choose = () => {
+    playGenreSound(zone.name);
+    window.dispatchEvent(
+      new CustomEvent("kahanai:genre", { detail: zone.name }),
+    );
+  };
+
+  return (
+    <a
+      href="#create"
+      onClick={choose}
+      onPointerEnter={onEnter}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+      aria-label={`Open the ${zone.name} book`}
+      className="group relative block transition-transform duration-300 [perspective:1000px] active:scale-[0.97]"
+    >
+      <motion.div
+        className="relative"
+        style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
+      >
+        {/* Glow under the book */}
+        <div
+          className="pointer-events-none absolute -inset-4 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+          style={{ background: zone.theme.glow }}
+        />
+
+        {/* Page stack */}
+        <div className="absolute inset-y-2 -right-1.5 w-full rounded-r-md border border-amber-200/30 bg-[#cbb58a] shadow-lg transition-transform duration-500 sm:inset-y-3 sm:-right-2 sm:group-hover:translate-x-2" />
+        <div className="absolute inset-y-1 -right-1 w-full rounded-r-md border border-amber-200/30 bg-[#e5d2a8]" />
+
+        {/* First page: revealed when the cover swings open (desktop) */}
+        <div className="absolute inset-0 hidden overflow-hidden rounded-r-md border border-amber-200/30 bg-gradient-to-br from-[#f8efd9] to-[#e6d5ae] pl-[50%] pr-4 pt-9 text-[#2a1d10] sm:block">
+          <p className="font-mono text-[8px] tracking-[0.25em] opacity-50">
+            PAGE 1
+          </p>
+          <p className="mt-3 font-serif text-sm italic leading-snug">
+            “{zone.teaser}”
+          </p>
+          <div className="mt-4 space-y-1.5 opacity-30">
+            <div className="h-px w-full bg-current" />
+            <div className="h-px w-5/6 bg-current" />
+            <div className="h-px w-full bg-current" />
+            <div className="h-px w-2/3 bg-current" />
+          </div>
+        </div>
+
+        {/* Cover, hinged on the spine */}
+        <motion.div
+          className="relative"
+          style={{ transformOrigin: "0% 50%", transformStyle: "preserve-3d" }}
+          animate={{ rotateY: open && !reduce ? -52 : 0 }}
+          transition={{ type: "spring", stiffness: 120, damping: 16 }}
+        >
+          <div
+            className="relative flex aspect-[3/4.1] flex-col overflow-hidden rounded-r-md border shadow-[6px_8px_18px_rgba(0,0,0,0.55)] sm:aspect-auto sm:min-h-[390px] sm:shadow-[10px_15px_35px_rgba(0,0,0,0.55)]"
+            style={{ background: zone.theme.front, borderColor: `${foil}66` }}
+          >
+            {/* Spine */}
+            <div
+              className="absolute inset-y-0 left-0 z-20 w-3 border-r sm:w-5"
+              style={{ background: zone.theme.spine, borderColor: `${foil}4d` }}
+            />
+            <div
+              className="pointer-events-none absolute inset-1.5 border sm:inset-3"
+              style={{ borderColor: `${foil}59` }}
+            />
+            <div
+              className="pointer-events-none absolute inset-2.5 border sm:inset-5"
+              style={{ borderColor: `${foil}1a` }}
+            />
+            {/* Leather grain */}
+            <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(#e0b87a_0.65px,transparent_0.8px)] [background-size:4px_4px]" />
+            {/* Pointer glare */}
+            <motion.div
+              className="pointer-events-none absolute inset-0 z-30"
+              style={{ background: glare }}
+            />
+
+            <div className="relative z-10 flex flex-1 flex-col items-center py-3.5 pl-5 pr-3 text-center sm:px-7 sm:pb-7 sm:pl-9 sm:pt-9">
+              <div className="flex w-full items-center justify-between">
+                <span
+                  className="font-mono text-[7px] tracking-[0.2em] opacity-70 sm:text-[9px] sm:tracking-[0.25em]"
+                  style={{ color: foil }}
+                >
+                  VOL. {zone.id}
+                </span>
+                <span
+                  className="text-[10px] transition-transform duration-500 group-hover:rotate-90 group-hover:scale-110 sm:text-lg"
+                  style={{ color: foil }}
+                >
+                  ✦
+                </span>
+              </div>
+
+              <Emblem zone={zone} reduce={reduce} />
+
+              <span
+                className="font-mono text-[7px] tracking-[0.22em] opacity-80 sm:text-[9px] sm:tracking-[0.3em]"
+                style={{ color: foil }}
+              >
+                {zone.genre}
+              </span>
+
+              <h3 className="mt-1 font-serif text-xl italic leading-tight tracking-wide text-[#eee8dc] sm:mt-3 sm:text-3xl">
+                {zone.name}
+              </h3>
+
+              <div
+                className="my-2 h-px w-12 sm:my-4 sm:w-20"
+                style={{
+                  background: `linear-gradient(90deg,transparent,${foil}99,transparent)`,
+                }}
+              />
+
+              <p className="font-serif text-[11px] italic leading-4 text-[#c5b9a5]/70 sm:max-w-[220px] sm:text-sm sm:leading-6">
+                {zone.phrase}
+              </p>
+              <p className="mt-3 hidden min-h-[60px] text-xs leading-5 text-[#c5b9a5]/45 sm:block">
+                {zone.description}
+              </p>
+
+              <div
+                className="mt-auto flex w-full items-center justify-between border-t pt-2 sm:pt-5"
+                style={{ borderColor: `${foil}33` }}
+              >
+                <span className="font-mono text-[7px] tracking-[0.15em] text-amber-100/50 sm:text-[9px] sm:tracking-[0.2em]">
+                  <span className="sm:hidden">OPEN</span>
+                  <span className="hidden sm:inline">OPEN THE BOOK</span>
+                </span>
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full border text-xs transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 sm:h-8 sm:w-8 sm:text-base"
+                  style={{ borderColor: `${foil}4d`, color: foil }}
+                >
+                  ↗
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Ribbon bookmark hanging from the bottom */}
+          <div
+            className="absolute -bottom-2.5 right-4 z-30 h-8 w-2.5 shadow-md [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)] sm:right-6 sm:h-11 sm:w-3.5"
+            style={{ background: zone.theme.ribbon }}
+          />
+        </motion.div>
+      </motion.div>
+    </a>
+  );
+}
+
+/* ---------- Hero ---------- */
 
 function Hero() {
   const reduce = useReducedMotion();
@@ -502,75 +817,9 @@ function Hero() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-5 gap-y-6 pr-1.5 pt-4 sm:gap-8 sm:pr-0 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-7 pr-1.5 pt-4 sm:gap-8 sm:pr-0 xl:grid-cols-4">
             {zones.map((zone) => (
-              <a
-                key={zone.id}
-                href= "#create"
-                className="group relative block transition-transform duration-300 active:scale-[0.97] sm:duration-500 sm:hover:-translate-y-2.5 sm:active:scale-[0.98]"
-              >
-                {/* Page stack  */}
-                <div className="absolute inset-y-2 -right-1.5 w-full rounded-r-md border border-amber-200/30 bg-[#cbb58a] shadow-lg transition-transform duration-500 sm:inset-y-3 sm:-right-2 sm:group-hover:translate-x-2" />
-                <div className="absolute inset-y-1 -right-1 w-full rounded-r-md border border-amber-200/30 bg-[#e5d2a8]" />
-
-                {/* Cover */}
-                <div className="relative flex aspect-[3/4.1] flex-col overflow-hidden rounded-r-md border border-amber-400/40 bg-gradient-to-br from-[#38230f] via-[#1b120c] to-[#09090d] shadow-[6px_8px_18px_rgba(0,0,0,0.55)] transition-colors duration-500 group-hover:border-amber-400/70 sm:aspect-auto sm:min-h-[390px] sm:shadow-[10px_15px_35px_rgba(0,0,0,0.55)]">
-                  <div className="absolute inset-y-0 left-0 z-20 w-3 border-r border-amber-400/30 bg-gradient-to-r from-[#080706] via-[#291a0d] to-[#17100a] sm:w-5" />
-                  <div className="pointer-events-none absolute inset-1.5 border border-amber-400/35 sm:inset-3" />
-                  <div className="pointer-events-none absolute inset-2.5 border border-amber-200/10 sm:inset-5" />
-                  <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 bg-[radial-gradient(circle,rgba(245,158,11,0.16),transparent_65%)] sm:-right-16 sm:-top-16 sm:h-48 sm:w-48" />
-
-                  <div className="relative z-10 flex flex-1 flex-col items-center py-3.5 pl-5 pr-3 text-center sm:px-7 sm:pb-7 sm:pl-9 sm:pt-9">
-                    <div className="flex w-full items-center justify-between">
-                      <span className="font-mono text-[7px] tracking-[0.2em] text-amber-200/50 sm:text-[9px] sm:tracking-[0.25em] sm:text-amber-200/45">
-                        VOL. {zone.id}
-                      </span>
-                      <span className="text-[10px] text-amber-400/80 transition-transform duration-500 group-hover:rotate-90 group-hover:scale-110 sm:text-lg">
-                        ✦
-                      </span>
-                    </div>
-
-                    <div className="my-3 flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/30 transition duration-500 group-hover:rotate-[8deg] group-hover:scale-110 group-hover:border-amber-300/70 sm:my-8 sm:h-28 sm:w-28">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-amber-400/30 sm:h-20 sm:w-20">
-                        <span className="font-serif text-2xl text-amber-300 sm:text-5xl">
-                          {zone.symbol}
-                        </span>
-                      </div>
-                    </div>
-
-                    <span className="font-mono text-[7px] tracking-[0.22em] text-amber-400/75 sm:text-[9px] sm:tracking-[0.3em]">
-                      {zone.genre}
-                    </span>
-
-                    <h3 className="mt-1 font-serif text-xl italic leading-tight tracking-wide text-[#eee8dc] transition-colors duration-300 group-hover:text-amber-200 sm:mt-3 sm:text-3xl">
-                      {zone.name}
-                    </h3>
-
-                    <div className="my-2 h-px w-12 bg-gradient-to-r from-transparent via-amber-400/60 to-transparent sm:my-4 sm:w-20" />
-
-                    <p className="font-serif text-[11px] italic leading-4 text-[#c5b9a5]/70 sm:max-w-[220px] sm:text-sm sm:leading-6 sm:text-[#c5b9a5]/65">
-                      {zone.phrase}
-                    </p>
-                    <p className="mt-3 hidden min-h-[60px] text-xs leading-5 text-[#c5b9a5]/45 sm:block">
-                      {zone.description}
-                    </p>
-
-                    <div className="mt-auto flex w-full items-center justify-between border-t border-amber-500/20 pt-2 sm:pt-5">
-                      <span className="font-mono text-[7px] tracking-[0.15em] text-amber-100/50 sm:text-[9px] sm:tracking-[0.2em]">
-                        <span className="sm:hidden">OPEN</span>
-                        <span className="hidden sm:inline">OPEN THE BOOK</span>
-                      </span>
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-amber-400/30 text-xs text-amber-300 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 group-hover:border-amber-300 group-hover:bg-amber-400/10 sm:h-8 sm:w-8 sm:text-base">
-                        ↗
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-xs text-amber-400/50 sm:block">
-                    ✦
-                  </div>
-                </div>
-              </a>
+              <ZoneBook key={zone.id} zone={zone} />
             ))}
           </div>
 
