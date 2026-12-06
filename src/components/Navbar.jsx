@@ -36,7 +36,7 @@ const pageVariants = {
 
 const links = [
   ["Home", "#home"],
-  ["Explore Stories", "#library"],
+  ["Explore Stories", "#library"], 
   ["About", "#about"],
 ];
 
