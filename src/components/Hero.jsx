@@ -348,7 +348,6 @@ function FlipBook() {
 
 /* ---------- Zones ---------- */
 
-// "foil" is the dark ink colour used for the book's text and borders.
 const zones = [
   {
     id: "01",
