@@ -348,7 +348,6 @@ function FlipBook() {
 
 /* ---------- Zones ---------- */
 
-// Each zone has its own leather, foil, glow, bookmark and a teaser first page
 const zones = [
   {
     id: "01",
