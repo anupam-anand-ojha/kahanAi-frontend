@@ -785,7 +785,7 @@ function StoryCreator() {
                     <>
                       <span className="text-xl">✧</span>
                       Bring My Story to Life
-                      <span className="text-xl">↗</span>
+                      <span className="text-xl">→</span>
                     </>
                   )}
                 </button>
