@@ -789,7 +789,7 @@ function Hero() {
           </div>
 
           {/* Storybook */}
-          <div className="relative mx-auto w-full max-w-md -translate-x-3 sm:translate-x-0">
+          <div className="relative mx-auto w-full max-w-md -translate-x-4 sm:translate-x-0">
             <motion.div {...float(-10, 7)}>
               <FlipBook />
             </motion.div>
