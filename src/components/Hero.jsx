@@ -779,7 +779,7 @@ function Hero() {
               >
                 Enter the story lab
                 <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">
-                  {/* logo */}
+                  →
                 </span>
               </a>
               <span className="font-mono text-[10px] tracking-[0.2em] text-white/35">
@@ -789,7 +789,7 @@ function Hero() {
           </div>
 
           {/* Storybook */}
-          <div className="relative mx-auto w-full max-w-md">
+          <div className="relative mx-auto w-full max-w-md -translate-x-3 sm:translate-x-0">
             <motion.div {...float(-10, 7)}>
               <FlipBook />
             </motion.div>
