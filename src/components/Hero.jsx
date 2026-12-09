@@ -427,8 +427,6 @@ function FlipBook() {
 
 /* ---------- Zones ---------- */
 
-// Tobacco suede covers with dark ink stamping (vintage brown). Each book is a
-// slightly different depth; foil is the dark ink colour used for all text.
 const zones = [
   {
     id: "01",
