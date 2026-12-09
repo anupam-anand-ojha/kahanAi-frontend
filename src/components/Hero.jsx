@@ -8,7 +8,6 @@ import {
   useTransform,
 } from "framer-motion";
 
-
 const PAGEFLIP_CDN =
   "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js";
 
@@ -32,6 +31,22 @@ function loadPageFlip() {
     s.addEventListener("load", () => resolve(window.St.PageFlip));
     s.addEventListener("error", reject);
   });
+}
+
+// MOBILE ONLY: true below Tailwind's `sm` breakpoint (640px)
+function useIsMobile() {
+  const q = "(max-width: 639px)";
+  const [m, setM] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(q).matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return m;
 }
 
 /* ---------- Story content ---------- */
@@ -217,6 +232,7 @@ function FlipBook() {
   const flipRef = useRef(null);
   const playingRef = useRef(true);
   const lastTouch = useRef(0);
+  const mobile = useIsMobile();
 
   const [cur, setCur] = useState(1);
   const [total, setTotal] = useState(PAGES.length);
@@ -231,12 +247,32 @@ function FlipBook() {
     let cancelled = false;
     let timer = null;
     let observer = null;
+    let resizeObs = null;
     let visible = true;
     const host = hostRef.current;
 
     // The library mutates the DOM, so the book node is created outside React
     const book = document.createElement("div");
-    host.appendChild(book);
+
+    if (mobile) {
+      // MOBILE: stage wrapper (for centering the closed cover) + content scale
+      const stage = document.createElement("div");
+      stage.style.cssText = "width:100%;height:100%;transition:transform .6s ease";
+      book.style.cssText = "width:100%;height:100%";
+      stage.appendChild(book);
+      host.appendChild(stage);
+      host.__stage = stage;
+
+      const applyScale = () => {
+        const s = Math.min(1, host.clientWidth / (W * 2));
+        host.style.setProperty("--s", String(s));
+      };
+      applyScale();
+      resizeObs = new ResizeObserver(applyScale);
+      resizeObs.observe(host);
+    } else {
+      host.appendChild(book);
+    }
 
     const markTouch = () => (lastTouch.current = Date.now());
     host.addEventListener("pointerdown", markTouch);
@@ -248,26 +284,63 @@ function FlipBook() {
         const el = document.createElement("div");
         el.className = `page relative ${p.cls}`;
         if (p.hard) el.dataset.density = "hard";
-        el.innerHTML = p.html;
+        // MOBILE: fixed W x H canvas scaled down; desktop: original markup
+        el.innerHTML = mobile
+          ? `<div style="position:relative;width:${W}px;height:${H}px;transform:scale(var(--s,1));transform-origin:0 0">${p.html}</div>`
+          : p.html;
         book.appendChild(el);
       });
 
-      const flip = new PageFlip(book, {
-        width: W,
-        height: H,
-        size: "fixed",
-        showCover: true,
-        drawShadow: true,
-        maxShadowOpacity: 0.6,
-        flippingTime: FLIP_TIME,
-        mobileScrollSupport: false,
-      });
+      const flip = new PageFlip(
+        book,
+        mobile
+          ? {
+              width: W,
+              height: H,
+              size: "stretch",
+              minWidth: 100,
+              maxWidth: W,
+              minHeight: Math.round((100 * H) / W),
+              maxHeight: H,
+              usePortrait: false, // always 2 pages on mobile
+              showCover: true,
+              drawShadow: true,
+              maxShadowOpacity: 0.6,
+              flippingTime: FLIP_TIME,
+              mobileScrollSupport: false,
+            }
+          : {
+              // DESKTOP: unchanged
+              width: W,
+              height: H,
+              size: "fixed",
+              showCover: true,
+              drawShadow: true,
+              maxShadowOpacity: 0.6,
+              flippingTime: FLIP_TIME,
+              mobileScrollSupport: false,
+            },
+      );
       flip.loadFromHTML(book.querySelectorAll(".page"));
       flipRef.current = flip;
 
-      setTotal(flip.getPageCount());
+      const count = flip.getPageCount();
+      setTotal(count);
       setCur(flip.getCurrentPageIndex() + 1);
-      flip.on("flip", (e) => setCur(e.data + 1));
+
+      // MOBILE: keep the closed book centered (front cover left, back cover right)
+      const center = (i) => {
+        const stage = host.__stage;
+        if (!mobile || !stage) return;
+        const x = i === 0 ? -25 : i >= count - 1 ? 25 : 0;
+        stage.style.transform = `translateX(${x}%)`;
+      };
+      center(0);
+
+      flip.on("flip", (e) => {
+        setCur(e.data + 1);
+        center(e.data);
+      });
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setPlaying(false);
@@ -298,14 +371,16 @@ function FlipBook() {
       cancelled = true;
       clearTimeout(timer);
       observer?.disconnect();
+      resizeObs?.disconnect();
       host.removeEventListener("pointerdown", markTouch);
       try {
         flipRef.current?.destroy();
       } catch {}
       flipRef.current = null;
+      host.__stage = null;
       host.innerHTML = "";
     };
-  }, []);
+  }, [mobile]);
 
   const manual = (fn) => {
     lastTouch.current = Date.now();
@@ -320,7 +395,11 @@ function FlipBook() {
       <div
         ref={hostRef}
         className="mx-auto drop-shadow-[12px_15px_35px_rgba(0,0,0,0.65)]"
-        style={{ width: W * 2, height: H, maxWidth: "100%" }}
+        style={
+          mobile
+            ? { width: "100%", maxWidth: W * 2, aspectRatio: `${W * 2} / ${H}` }
+            : { width: W * 2, height: H, maxWidth: "100%" }
+        }
       />
       <div className="mt-6 flex items-center justify-center gap-3 font-mono text-xs text-amber-400">
         <button
@@ -750,7 +829,8 @@ function Hero() {
               THE ART OF WHAT-IF
             </p>
 
-            <h1 className="text-6xl font-bold leading-[0.95] tracking-[-0.06em] sm:text-7xl lg:text-8xl">
+            {/* MOBILE: text-[13.5vw] so "THE RULES?" fits on iPhone 16 / 16 Plus; sm+ unchanged */}
+            <h1 className="text-[13.5vw] font-bold leading-[0.95] tracking-[-0.06em] sm:text-7xl lg:text-8xl">
               WHAT IF
               <br />
               <span className="font-serif font-normal italic text-amber-400">
@@ -788,8 +868,10 @@ function Hero() {
             </div>
           </div>
 
-          {/* Storybook */}
-          <div className="relative mx-auto w-full max-w-md -translate-x-6 sm:translate-x-0">
+          {/* Storybook
+              MOBILE: -mx-3 gives the book 12px side margin instead of 24px, no left shift.
+              sm+: identical to before (mx-auto w-full max-w-md) */}
+          <div className="relative -mx-3 max-w-md sm:mx-auto sm:w-full">
             <motion.div {...float(-10, 7)}>
               <FlipBook />
             </motion.div>
