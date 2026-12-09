@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-// "Title: ..." ya "शीर्षक: ..." wali line (bold/markdown ** ya # ke saath bhi chalegi)
+// Matches a "Title: ..." or "शीर्षक: ..." line, including markdown bold/heading markers
 const TITLE_LINE = /^[\s*#]*(?:Title|शीर्षक)\s*:\s*(.+?)[\s*]*$/im;
 const DEVANAGARI = /[\u0900-\u097F]/;
 
-// Reader ke liye 3 font sizes
+// Reader text size presets
 const TEXT_SIZES = [
   "text-[17px] leading-8 sm:text-lg sm:leading-9",
   "text-lg leading-9 sm:text-xl sm:leading-10",
@@ -15,13 +15,13 @@ const TEXT_SIZES = [
 const ghostBtn =
   "border border-amber-500/25 px-3 py-1.5 font-serif text-sm text-amber-200/80 transition-colors hover:border-amber-400/60 hover:bg-amber-500/10 hover:text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 disabled:cursor-not-allowed disabled:opacity-30";
 
-// Clipboard: pehle modern API, na chale to purana tareeka
+// Copy text using the Clipboard API, falling back to execCommand
 const copyText = async (text) => {
   try {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    /* fallback neeche */
+    /* Fall through to the legacy method below */
   }
   try {
     const ta = document.createElement("textarea");
@@ -51,14 +51,14 @@ function StoryResult() {
   const [speaking, setSpeaking] = useState(false);
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
-  // Title, paragraphs, reading time -- sirf tab recalc hoga jab story badle
+  // Derive title, paragraphs and reading time; recomputed only when the story changes
   const { title, body, paragraphs, readMins, isHindi } = useMemo(() => {
     const match = rawStory.match(TITLE_LINE);
     const title =
       storyData?.title?.trim() || match?.[1]?.trim() || "A New Tale Begins";
     const body = rawStory.replace(TITLE_LINE, "").trim();
 
-    // Blank line se paragraphs; agar blank line nahi hai to har line ek paragraph
+    // Split on blank lines; fall back to single line breaks if there are none
     const sep = /\n\s*\n/.test(body) ? /\n\s*\n/ : /\n/;
     const paragraphs = body
       .split(sep)
@@ -75,7 +75,7 @@ function StoryResult() {
     };
   }, [rawStory, storyData?.title]);
 
-  // Page khulte hi top se start
+  // Start at the top of the page on mount
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -117,8 +117,8 @@ function StoryResult() {
         await navigator.share(data);
         return;
       } catch (err) {
-        if (err?.name === "AbortError") return; // user ne khud cancel kiya
-        // koi aur error (permission wagairah) -> neeche copy fallback
+        if (err?.name === "AbortError") return; // User dismissed the share sheet
+        // Any other error (e.g. permission denied): fall through to the copy fallback
       }
     }
     const ok = await copyText(fullText);
@@ -146,7 +146,7 @@ function StoryResult() {
     flash("Story downloaded");
   };
 
-  // Story ko awaaz me sunna (Hindi / English)
+  // Read the story aloud using the Web Speech API (Hindi / English)
   const toggleListen = () => {
     const synth = window.speechSynthesis;
     if (speaking) {
@@ -176,7 +176,7 @@ function StoryResult() {
     setSpeaking(true);
   };
 
-  // Direct share links (desktop pe bhi chalte hain)
+  // Direct share links (work on desktop as well)
   const excerpt = `${title}\n\n${body.slice(0, 280).trim()}…\n\n— KahanAI`;
   const pageUrl = typeof window !== "undefined" ? window.location.href : "";
   const shareLinks = [
@@ -185,7 +185,7 @@ function StoryResult() {
     ["X", `https://twitter.com/intent/tweet?text=${encodeURIComponent(title + " — a story on KahanAI")}&url=${encodeURIComponent(pageUrl)}`],
   ];
 
-  // Agar user direct is page pe aaya (history nahi), to home le jao
+  // If the page was opened directly (no history), go home instead of back
   const goBack = () => {
     if (window.history.state?.idx > 0) navigate(-1);
     else navigate("/");
