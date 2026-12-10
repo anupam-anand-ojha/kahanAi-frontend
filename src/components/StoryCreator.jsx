@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-/* Each genre re-dresses the whole book: leather, foil, glow, floating glyphs */
+
 const genres = [
   {
     name: "Fantasy",
@@ -119,10 +119,10 @@ const pagesSide =
 const pagesTopBottom =
   "repeating-linear-gradient(0deg,#f2e7cf 0,#f2e7cf 2px,#c9b995 2px,#c9b995 3px)";
 
-// Hide the inner side of each face (Safari needs the prefixed property)
+
 const oneSided = { backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" };
 
-// Floating glyphs around the book (deterministic so they don't jump on re-render)
+
 const particles = Array.from({ length: 16 }, (_, i) => ({
   left: (i * 37 + 11) % 94,
   top: (i * 53 + 7) % 90,
@@ -131,8 +131,32 @@ const particles = Array.from({ length: 16 }, (_, i) => ({
   delay: (i * 0.6) % 5,
 }));
 
-// Written lines on the first page that appears when the book opens
 const inkLines = [0.9, 1, 0.82, 1, 0.94, 0.6, 0, 1, 0.88, 1, 0.7];
+
+function useStageScale() {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(340);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const update = () => setWidth(el.clientWidth || 340);
+    update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const isNarrow = width < 520;
+  const idleScale = isNarrow ? Math.min(0.86, width / 380) : 1;
+  const openScale = Math.min(idleScale, width / 500);
+
+  return { ref, width, isNarrow, idleScale, openScale };
+}
 
 function Corners({ color }) {
   return (
@@ -154,6 +178,10 @@ function StoryCreator() {
   const [error, setError] = useState("");
   const [lineIdx, setLineIdx] = useState(0);
 
+  const bookPanelRef = useRef(null);
+  const errorRef = useRef(null);
+  const { ref: stageRef, isNarrow, idleScale, openScale } = useStageScale();
+
   useEffect(() => {
     if (!loading) {
       setLineIdx(0);
@@ -162,6 +190,13 @@ function StoryCreator() {
     const t = setInterval(() => setLineIdx((i) => (i + 1) % loadingLines.length), 2200);
     return () => clearInterval(t);
   }, [loading]);
+
+  // On phones the error sits far below the book, so bring it into view
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    }
+  }, [error, reduce]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -187,6 +222,11 @@ function StoryCreator() {
     if (!form.theme.trim()) {
       setError("Your story needs an idea to begin.");
       return;
+    }
+
+  
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
+      bookPanelRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
 
     setLoading(true);
@@ -221,6 +261,9 @@ function StoryCreator() {
   const th = selectedGenre.theme;
   const foil = th.foil;
 
+  // Fewer floating glyphs on phones (smoother scrolling, less battery)
+  const visibleParticles = isNarrow ? particles.slice(0, 8) : particles;
+
   // Turntable while idle; while writing, the book turns to face you and opens
   const openEase = [0.22, 1, 0.36, 1];
   let bookMotion;
@@ -252,10 +295,13 @@ function StoryCreator() {
         transition: loading ? { duration: 1.4, ease: openEase } : { duration: 6, repeat: Infinity, ease: "easeInOut" },
       };
 
+  // The stage height follows the idle scale so there is no dead space on phones
+  const stageHeight = Math.round(430 * idleScale) + 12;
+
   return (
     <section
       id="create"
-      className="relative overflow-hidden bg-[#09090b] px-5 py-24 text-[#eee8dc] sm:px-8 lg:px-12 lg:py-32"
+      className="relative overflow-hidden bg-[#09090b] pb-[calc(3.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-14 text-[#eee8dc] sm:px-8 sm:py-24 lg:px-12 lg:py-32"
     >
       {/* Background */}
       <div className="pointer-events-none absolute -left-48 top-20 h-[500px] w-[500px] bg-[radial-gradient(circle,rgba(180,83,9,0.12),transparent_70%)]" />
@@ -263,28 +309,33 @@ function StoryCreator() {
 
       <div className="relative mx-auto max-w-7xl">
         {/* Section heading */}
-        <div className="mb-16 text-center">
-          <div className="mb-6 flex items-center justify-center gap-4">
-            <span className="h-px w-10 bg-amber-500/40" />
-            <span className="font-mono text-[9px] tracking-[0.4em] text-amber-400">THE ART OF STORYTELLING</span>
-            <span className="h-px w-10 bg-amber-500/40" />
+        <div className="mb-9 text-center sm:mb-16">
+          <div className="mb-5 flex items-center justify-center gap-3 sm:mb-6 sm:gap-4">
+            <span className="h-px w-6 bg-amber-500/40 sm:w-10" />
+            <span className="font-mono text-[9px] tracking-[0.3em] text-amber-400 sm:tracking-[0.4em]">
+              THE ART OF STORYTELLING
+            </span>
+            <span className="h-px w-6 bg-amber-500/40 sm:w-10" />
           </div>
 
-          <h2 className="font-serif text-4xl font-normal leading-tight sm:text-6xl">
+          <h2 className="font-serif text-[2rem] font-normal leading-[1.15] sm:text-6xl sm:leading-tight">
             Open a book.
             <span className="block italic text-amber-400">Create a universe.</span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-stone-500">
+          <p className="mx-auto mt-5 max-w-xl px-1 text-sm leading-6 text-stone-500 sm:mt-6 sm:leading-7">
             Every world begins with an idea. Choose your setting, shape its characters, and watch the book
             change with every choice you make.
           </p>
         </div>
 
         {/* Main studio */}
-        <div className="grid items-stretch gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           {/* LEFT: Living book */}
-          <aside className="relative flex min-h-[680px] flex-col items-center justify-center overflow-hidden rounded-3xl border border-[#9b7545]/20 bg-[#0d0b0a] px-5 py-12">
+          <aside
+            ref={bookPanelRef}
+            className="relative flex min-w-0 scroll-mt-4 flex-col items-center justify-center overflow-hidden rounded-3xl border border-[#9b7545]/20 bg-[#0d0b0a] px-3 py-8 sm:px-5 sm:py-12 lg:min-h-[680px]"
+          >
             {/* Genre atmosphere (cross-fades when the genre changes) */}
             <motion.div
               key={form.genre}
@@ -298,7 +349,7 @@ function StoryCreator() {
             {/* Floating genre glyphs */}
             {!reduce && (
               <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                {particles.map((p, i) => (
+                {visibleParticles.map((p, i) => (
                   <motion.span
                     key={`${form.genre}-${i}`}
                     className="absolute font-serif"
@@ -313,21 +364,39 @@ function StoryCreator() {
               </div>
             )}
 
-            <div className="relative z-10 mb-10 text-center">
-              <p className="text-[9px] font-semibold tracking-[0.55em]" style={{ color: foil }}>
+            <div className="relative z-10 mb-3 text-center sm:mb-10">
+              <p className="text-[9px] font-semibold tracking-[0.4em] sm:tracking-[0.55em]" style={{ color: foil }}>
                 KAHANAI PUBLISHING HOUSE
               </p>
-              <h3 className="mt-4 font-serif text-3xl text-[#ead8b8]">The Art of Imagination</h3>
-              <p className="mt-2 text-[11px] tracking-widest text-stone-500">YOUR STORY • YOUR UNIVERSE</p>
+              <h3 className="mt-3 font-serif text-2xl text-[#ead8b8] sm:mt-4 sm:text-3xl">The Art of Imagination</h3>
+              <p className="mt-2 text-[10px] tracking-widest text-stone-500 sm:text-[11px]">YOUR STORY • YOUR UNIVERSE</p>
             </div>
 
             {/* 3D scene */}
-            <div className="relative z-10 flex h-[430px] w-full items-center justify-center [perspective:1400px]">
-              <div className="origin-center scale-[0.85] sm:scale-100">
+            <div
+              ref={stageRef}
+              className="relative z-10 flex w-full items-center justify-center [perspective:1400px]"
+              style={{ height: stageHeight }}
+            >
+              {/* Scale follows the phone width; it shrinks a bit more when the book opens */}
+              <motion.div
+                className="origin-center"
+                initial={false}
+                animate={{ scale: loading ? openScale : idleScale }}
+                transition={{ duration: reduce ? 0 : 1.4, ease: openEase }}
+                style={{ transformStyle: "preserve-3d" }}
+              >
                 {/* 3D book */}
                 <motion.div
                   className="relative"
-                  style={{ width: W, height: H, transformStyle: "preserve-3d", rotateX: 8, rotateY: -24 }}
+                  style={{
+                    width: W,
+                    height: H,
+                    transformStyle: "preserve-3d",
+                    rotateX: 8,
+                    rotateY: -24,
+                    willChange: "transform",
+                  }}
                   {...bookMotion}
                 >
                   {/* Back cover */}
@@ -345,7 +414,6 @@ function StoryCreator() {
                     <div className="absolute inset-[17px] border" style={{ borderColor: `${foil}33` }} />
                     <Corners color={foil} />
 
-
                     <div className="relative flex h-full flex-col items-center justify-center px-8 text-center">
                       <span className="text-3xl" style={{ color: foil }}>✦</span>
                       <div className="my-5 h-px w-12" style={{ background: `${foil}99` }} />
@@ -355,7 +423,6 @@ function StoryCreator() {
                       <p className="mt-6 text-[8px] tracking-[0.4em]" style={{ color: foil }}>KAHANAI • MMXXVI</p>
                     </div>
                   </div>
-
 
                   {/* Spine */}
                   <div
@@ -382,7 +449,6 @@ function StoryCreator() {
                       KAHANAI
                     </span>
                   </div>
-
 
                   {/* Page edges (right) */}
                   <div
@@ -413,7 +479,6 @@ function StoryCreator() {
                   />
 
                   {/* Page edges (bottom) */}
-
                   <div
                     className="absolute border-x border-[#b7a17a]"
                     style={{
@@ -566,48 +631,52 @@ function StoryCreator() {
 
                 {/* Ground shadow */}
                 <motion.div
-                  className="mx-auto mt-10 h-7 w-[230px] bg-[radial-gradient(ellipse,rgba(0,0,0,0.75),transparent_70%)]"
+                  className="mx-auto mt-8 h-7 w-[230px] bg-[radial-gradient(ellipse,rgba(0,0,0,0.75),transparent_70%)] sm:mt-10"
                   style={{ opacity: 0.65 }}
                   {...shadowPulse}
                 />
-              </div>
+              </motion.div>
             </div>
 
-            <div className="relative z-10 mt-6 text-center">
-              <p className="min-h-7 font-serif text-lg italic text-[#d8c29e]">
+            <div className="relative z-10 mt-4 px-2 text-center sm:mt-6">
+              <p className="min-h-6 font-serif text-base italic text-[#d8c29e] sm:min-h-7 sm:text-lg">
                 {loading ? loadingLines[lineIdx] : "Not just a story. A world of your own."}
               </p>
-              <p className="mt-3 text-[8px] tracking-[0.45em] text-stone-600">IMAGINED • WRITTEN • REMEMBERED</p>
+              <p className="mt-3 text-[8px] tracking-[0.3em] text-stone-600 sm:tracking-[0.45em]">
+                IMAGINED • WRITTEN • REMEMBERED
+              </p>
             </div>
           </aside>
 
           {/* RIGHT: Form */}
-          <form onSubmit={handleGenerate} className="border border-amber-500/20 bg-[#11100f] shadow-2xl">
+          <form onSubmit={handleGenerate} className="min-w-0 border border-amber-500/20 bg-[#11100f] shadow-2xl">
             {/* Form header */}
-            <div className="flex items-center justify-between gap-4 border-b border-amber-500/15 px-6 py-6 sm:px-9">
+            <div className="flex flex-col items-start gap-3 border-b border-amber-500/15 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-9 sm:py-6">
               <div>
-                <p className="font-serif text-2xl text-amber-100">The Writer's Desk</p>
+                <p className="font-serif text-xl text-amber-100 sm:text-2xl">The Writer's Desk</p>
                 <p className="mt-1 text-xs text-stone-500">Your creative journey starts here.</p>
               </div>
 
               <span
-                className="flex items-center gap-2 border px-3 py-2 font-mono text-[9px] tracking-widest"
+                className="flex max-w-full items-center gap-2 border px-3 py-2 font-mono text-[9px] tracking-widest"
                 style={{ borderColor: `${foil}4d`, color: foil }}
               >
                 <span className="text-sm">{selectedGenre.symbol}</span>
-                {form.genre.toUpperCase()} / {form.mood.toUpperCase()}
+                <span className="truncate">
+                  {form.genre.toUpperCase()} / {form.mood.toUpperCase()}
+                </span>
               </span>
             </div>
 
-            <div className="space-y-8 p-6 sm:p-9">
+            <div className="space-y-7 p-4 sm:space-y-8 sm:p-9">
               {/* Genre */}
               <div>
-                <div className="mb-4 flex items-center justify-between">
+                <div className="mb-3 flex items-center justify-between sm:mb-4">
                   <label className="font-mono text-[10px] tracking-[0.2em] text-amber-200/70">01 — SELECT YOUR GENRE</label>
-                  <span className="text-[10px] text-stone-600">The book changes with it</span>
+                  <span className="hidden text-[10px] text-stone-600 sm:inline">The book changes with it</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                   {genres.map((genre) => {
                     const active = form.genre === genre.name;
                     const gf = genre.theme.foil;
@@ -618,13 +687,13 @@ function StoryCreator() {
                         type="button"
                         onClick={() => setField("genre", genre.name)}
                         aria-pressed={active}
-                        className={`group flex items-center gap-3 border p-4 text-left transition-colors duration-300 ${
+                        className={`group relative flex min-h-[64px] items-center gap-2.5 border p-3 text-left transition-colors duration-300 active:scale-[0.98] sm:gap-3 sm:p-4 ${
                           active ? "" : "border-amber-500/15 bg-black/20 hover:border-amber-500/40"
                         }`}
                         style={active ? { borderColor: `${gf}b3`, background: `${gf}17` } : undefined}
                       >
                         <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center text-xl ${
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center text-lg sm:h-10 sm:w-10 sm:text-xl ${
                             active ? "" : "bg-white/[0.03] text-stone-400"
                           }`}
                           style={active ? { background: `${gf}26`, color: gf } : undefined}
@@ -633,12 +702,14 @@ function StoryCreator() {
                         </span>
 
                         <span className="min-w-0">
-                          <span className="block font-serif text-base text-stone-200">{genre.name}</span>
-                          <span className="mt-1 block text-[9px] text-stone-500">{genre.detail}</span>
+                          <span className="block font-serif text-[15px] text-stone-200 sm:text-base">{genre.name}</span>
+                          <span className="mt-0.5 block text-[10px] leading-snug text-stone-500 sm:mt-1 sm:text-[9px]">
+                            {genre.detail}
+                          </span>
                         </span>
 
                         {active && (
-                          <span className="ml-auto self-start text-xs" style={{ color: gf }}>✓</span>
+                          <span className="absolute right-2 top-1.5 text-[11px]" style={{ color: gf }}>✓</span>
                         )}
                       </button>
                     );
@@ -648,13 +719,14 @@ function StoryCreator() {
 
               {/* Theme */}
               <div>
-                <div className="mb-4 flex items-center justify-between">
+                <div className="mb-3 flex items-center justify-between sm:mb-4">
                   <label htmlFor="theme" className="font-mono text-[10px] tracking-[0.2em] text-amber-200/70">
                     02 — YOUR STORY IDEA
                   </label>
                   <span className="text-[10px] text-stone-600">{form.theme.length}/500</span>
                 </div>
 
+                {/* text-base (16px) on phones: stops iOS Safari from zooming in on focus */}
                 <textarea
                   id="theme"
                   name="theme"
@@ -664,35 +736,39 @@ function StoryCreator() {
                   onChange={handleChange}
                   placeholder="In a kingdom where memories are traded like gold..."
                   required
-                  className="textarea textarea-bordered min-h-32 w-full resize-y rounded-none border-amber-500/20 bg-black/30 p-4 text-sm leading-7 text-[#eee8dc] placeholder:text-stone-600 focus:border-amber-400 focus:outline-none"
+                  enterKeyHint="done"
+                  className="textarea textarea-bordered min-h-32 w-full resize-y rounded-none border-amber-500/20 bg-black/30 p-3.5 text-base leading-7 text-[#eee8dc] placeholder:text-stone-600 focus:border-amber-400 focus:outline-none sm:p-4 sm:text-sm"
                 />
 
-                {/* Idea sparks */}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                {/* Idea sparks: swipeable row on phones, wrapped row on larger screens */}
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                   <button
                     type="button"
                     onClick={surprise}
-                    className="btn btn-sm rounded-none border-amber-400/40 bg-amber-500/10 font-normal text-amber-200 hover:bg-amber-500/20"
+                    className="btn btn-sm h-11 w-full rounded-none border-amber-400/40 bg-amber-500/10 font-normal text-amber-200 hover:bg-amber-500/20 sm:h-8 sm:w-auto"
                   >
                     ✦ Surprise me
                   </button>
-                  {(ideas[form.genre] || []).map((idea) => (
-                    <button
-                      key={idea}
-                      type="button"
-                      onClick={() => setField("theme", idea)}
-                      title={idea}
-                      className="max-w-[210px] truncate border border-white/10 px-3 py-1.5 text-left text-[11px] text-stone-500 transition-colors hover:border-amber-400/40 hover:text-amber-200"
-                    >
-                      {idea}
-                    </button>
-                  ))}
+
+                  <div className="-mx-4 flex min-w-0 max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:contents">
+                    {(ideas[form.genre] || []).map((idea) => (
+                      <button
+                        key={idea}
+                        type="button"
+                        onClick={() => setField("theme", idea)}
+                        title={idea}
+                        className="max-w-[230px] shrink-0 truncate border border-white/10 px-3 py-2.5 text-left text-xs text-stone-500 transition-colors hover:border-amber-400/40 hover:text-amber-200 active:border-amber-400/40 sm:max-w-[210px] sm:shrink sm:py-1.5 sm:text-[11px]"
+                      >
+                        {idea}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
               {/* Characters */}
               <div>
-                <label htmlFor="characters" className="mb-4 block font-mono text-[10px] tracking-[0.2em] text-amber-200/70">
+                <label htmlFor="characters" className="mb-3 block font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">
                   03 — CHARACTERS
                   <span className="ml-2 normal-case tracking-normal text-stone-600">OPTIONAL</span>
                 </label>
@@ -705,13 +781,16 @@ function StoryCreator() {
                   value={form.characters}
                   onChange={handleChange}
                   placeholder="A lonely prince, an immortal traveller..."
-                  className="input input-bordered h-13 w-full rounded-none border-amber-500/20 bg-black/30 px-4 text-sm text-[#eee8dc] placeholder:text-stone-600 focus:border-amber-400 focus:outline-none"
+                  autoComplete="off"
+                  autoCapitalize="sentences"
+                  enterKeyHint="done"
+                  className="input input-bordered h-12 w-full rounded-none border-amber-500/20 bg-black/30 px-4 text-base text-[#eee8dc] placeholder:text-stone-600 focus:border-amber-400 focus:outline-none sm:h-13 sm:text-sm"
                 />
               </div>
 
               {/* Language */}
               <div>
-                <p className="mb-4 font-mono text-[10px] tracking-[0.2em] text-amber-200/70">04 — LANGUAGE</p>
+                <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">04 — LANGUAGE</p>
                 <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Language">
                   {languages.map((lang) => {
                     const active = form.language === lang;
@@ -722,7 +801,7 @@ function StoryCreator() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => setField("language", lang)}
-                        className={`border px-3 py-3 font-serif text-sm transition-colors duration-300 ${
+                        className={`min-h-[46px] border px-2 py-3 font-serif text-sm transition-colors duration-300 active:scale-[0.98] sm:px-3 ${
                           active
                             ? "border-amber-400/70 bg-amber-500/10 text-amber-100"
                             : "border-amber-500/15 bg-black/20 text-stone-400 hover:border-amber-500/40"
@@ -737,7 +816,7 @@ function StoryCreator() {
 
               {/* Mood */}
               <div>
-                <p className="mb-4 font-mono text-[10px] tracking-[0.2em] text-amber-200/70">05 — ATMOSPHERE</p>
+                <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">05 — ATMOSPHERE</p>
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Atmosphere">
                   {moods.map((mood) => {
                     const active = form.mood === mood;
@@ -748,7 +827,7 @@ function StoryCreator() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => setField("mood", mood)}
-                        className={`rounded-full border px-4 py-2 text-xs transition-colors duration-300 ${
+                        className={`min-h-[40px] rounded-full border px-4 py-2 text-[13px] transition-colors duration-300 active:scale-[0.97] sm:min-h-0 sm:text-xs ${
                           active
                             ? "border-amber-400/70 bg-amber-500/15 text-amber-100"
                             : "border-white/10 text-stone-500 hover:border-amber-500/40 hover:text-stone-300"
@@ -763,18 +842,22 @@ function StoryCreator() {
 
               {/* Error */}
               {error && (
-                <div role="alert" className="alert rounded-none border border-red-500/30 bg-red-950/30 text-sm text-red-300">
+                <div
+                  ref={errorRef}
+                  role="alert"
+                  className="alert scroll-mt-24 rounded-none border border-red-500/30 bg-red-950/30 text-sm text-red-300"
+                >
                   <span>⚠</span>
                   {error}
                 </div>
               )}
 
               {/* Submit */}
-              <div className="border-t border-amber-500/15 pt-7">
+              <div className="border-t border-amber-500/15 pt-6 sm:pt-7">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn h-16 w-full rounded-none border border-amber-400/50 bg-gradient-to-r from-amber-600/20 via-amber-500/10 to-orange-600/20 font-serif text-base font-normal tracking-wide text-amber-100 transition-colors duration-300 hover:border-amber-300 hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn h-14 w-full rounded-none border border-amber-400/50 bg-gradient-to-r from-amber-600/20 via-amber-500/10 to-orange-600/20 font-serif text-[15px] font-normal tracking-wide text-amber-100 transition-colors duration-300 hover:border-amber-300 hover:bg-amber-500/20 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:h-16 sm:text-base"
                 >
                   {loading ? (
                     <>
@@ -799,10 +882,10 @@ function StoryCreator() {
         </div>
 
         {/* Bottom signature */}
-        <div className="mt-12 flex items-center justify-center gap-4">
-          <span className="h-px w-10 bg-amber-500/20" />
-          <p className="font-serif text-sm italic text-stone-600">Every legend deserves a first page.</p>
-          <span className="h-px w-10 bg-amber-500/20" />
+        <div className="mt-10 flex items-center justify-center gap-3 sm:mt-12 sm:gap-4">
+          <span className="h-px w-6 bg-amber-500/20 sm:w-10" />
+          <p className="text-center font-serif text-sm italic text-stone-600">Every legend deserves a first page.</p>
+          <span className="h-px w-6 bg-amber-500/20 sm:w-10" />
         </div>
       </div>
     </section>
