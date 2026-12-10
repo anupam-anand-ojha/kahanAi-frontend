@@ -194,7 +194,7 @@ function Navbar() {
 
             <a
               href="#create"
-              className="btn btn-sm h-10 border-[#704713] bg-[#704713] px-4 font-semibold text-[#f5e8ca] shadow-[0_3px_12px_rgba(75,45,15,0.25)] transition-colors duration-200 hover:border-[#56350e] hover:bg-[#56350e]"
+              className="btn btn-sm hidden sm:inline-flex h-10 border-[#704713] bg-[#704713] px-4 font-semibold text-[#f5e8ca] shadow-[0_3px_12px_rgba(75,45,15,0.25)] transition-colors duration-200 hover:border-[#56350e] hover:bg-[#56350e]"
             >
               <span>✦</span>
               Create Story
