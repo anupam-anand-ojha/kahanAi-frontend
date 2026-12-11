@@ -107,7 +107,11 @@ function StoryResult() {
 
   const copyStory = async () => {
     const ok = await copyText(fullText);
-    flash(ok ? "Story copied" : "Couldn’t copy. Select the text and copy it manually.");
+    flash(
+      ok
+        ? "Story copied"
+        : "Couldn’t copy. Select the text and copy it manually.",
+    );
   };
 
   const shareStory = async () => {
@@ -125,7 +129,7 @@ function StoryResult() {
     flash(
       ok
         ? "Sharing isn’t available here, so the story was copied instead"
-        : "Sharing isn’t available in this browser"
+        : "Sharing isn’t available in this browser",
     );
   };
 
@@ -136,7 +140,7 @@ function StoryResult() {
         .replace(/^-+|-+$/g, "")
         .slice(0, 50) || "story";
     const url = URL.createObjectURL(
-      new Blob([fullText], { type: "text/plain;charset=utf-8" })
+      new Blob([fullText], { type: "text/plain;charset=utf-8" }),
     );
     const a = document.createElement("a");
     a.href = url;
@@ -157,10 +161,14 @@ function StoryResult() {
     const lang = isHindi ? "hi-IN" : "en-IN";
     const voices = synth.getVoices();
     const voice = voices.find((v) =>
-      v.lang.replace("_", "-").toLowerCase().startsWith(lang.slice(0, 2))
+      v.lang.replace("_", "-").toLowerCase().startsWith(lang.slice(0, 2)),
     );
     if (voices.length > 0 && !voice) {
-      flash(isHindi ? "No Hindi voice found on this device" : "No English voice found on this device");
+      flash(
+        isHindi
+          ? "No Hindi voice found on this device"
+          : "No English voice found on this device",
+      );
       return;
     }
     const parts = [title, ...paragraphs];
@@ -181,8 +189,14 @@ function StoryResult() {
   const pageUrl = typeof window !== "undefined" ? window.location.href : "";
   const shareLinks = [
     ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(excerpt)}`],
-    ["Telegram", `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(excerpt)}`],
-    ["X", `https://twitter.com/intent/tweet?text=${encodeURIComponent(title + " — a story on KahanAI")}&url=${encodeURIComponent(pageUrl)}`],
+    [
+      "Telegram",
+      `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(excerpt)}`,
+    ],
+    [
+      "X",
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(title + " — a story on KahanAI")}&url=${encodeURIComponent(pageUrl)}`,
+    ],
   ];
 
   // If the page was opened directly (no history), go home instead of back
@@ -199,8 +213,8 @@ function StoryResult() {
         </p>
         <h1 className="mt-6 font-serif text-3xl">No story found</h1>
         <p className="mt-4 max-w-sm text-sm text-[#c5b9a5]/70">
-          This page opens right after a story is created. Start a new one and
-          it will appear here.
+          This page opens right after a story is created. Start a new one and it
+          will appear here.
         </p>
         <button
           onClick={() => navigate("/")}
@@ -246,7 +260,11 @@ function StoryResult() {
             ← Back to KahanAI
           </button>
 
-          <div className="flex items-center gap-2" role="group" aria-label="Text size">
+          <div
+            className="flex items-center gap-2"
+            role="group"
+            aria-label="Text size"
+          >
             <button
               onClick={() => setSizeIdx((i) => Math.max(0, i - 1))}
               disabled={sizeIdx === 0}
@@ -256,7 +274,9 @@ function StoryResult() {
               A−
             </button>
             <button
-              onClick={() => setSizeIdx((i) => Math.min(TEXT_SIZES.length - 1, i + 1))}
+              onClick={() =>
+                setSizeIdx((i) => Math.min(TEXT_SIZES.length - 1, i + 1))
+              }
               disabled={sizeIdx === TEXT_SIZES.length - 1}
               aria-label="Increase text size"
               className={ghostBtn}
@@ -284,9 +304,7 @@ function StoryResult() {
               {storyData.theme}
             </p>
           )}
-          <p className="mt-3 text-xs text-[#c5b9a5]/50">
-            {readMins} min read
-          </p>
+          <p className="mt-3 text-xs text-[#c5b9a5]/50">{readMins} min read</p>
         </header>
 
         <div className="my-12 border-t border-amber-500/10" />
@@ -320,9 +338,21 @@ function StoryResult() {
               onClick={toggleListen}
               disabled={!canSpeak}
               aria-pressed={speaking}
-              className={ghostBtn}
+              className={`${ghostBtn} inline-flex items-center gap-2 whitespace-nowrap`}
             >
-              {speaking ? "■ Stop" : "▶ Listen"}
+              <svg
+                viewBox="0 0 24 24"
+                className="block h-3.5 w-3.5 shrink-0"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                {speaking ? (
+                  <rect x="5" y="5" width="14" height="14" rx="1.5" />
+                ) : (
+                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+                )}
+              </svg>
+              {speaking ? "Stop" : "Listen"}
             </button>
             <button onClick={copyStory} className={ghostBtn}>
               Copy story
@@ -348,7 +378,6 @@ function StoryResult() {
               </a>
             ))}
           </div>
-
           <button
             onClick={() => navigate("/")}
             className="border border-amber-400/50 bg-amber-500/10 px-8 py-3 font-serif text-amber-200 transition-colors hover:bg-amber-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
