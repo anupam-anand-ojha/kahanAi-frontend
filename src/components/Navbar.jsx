@@ -162,7 +162,7 @@ function Navbar() {
             >
               <span className="text-2xl text-[#93651f]">✦</span>
               <span>
-                Kahan<span className="text-[#93651f]">AI</span>
+                Kahan<span className="text-[#93651f]">A</span><span>I</span>
               </span>
             </a>
           </div>
