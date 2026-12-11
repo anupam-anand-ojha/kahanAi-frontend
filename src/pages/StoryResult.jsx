@@ -7,9 +7,9 @@ const DEVANAGARI = /[\u0900-\u097F]/;
 
 // Reader text size presets
 const TEXT_SIZES = [
-  "text-[17px] leading-8 sm:text-lg sm:leading-9",
-  "text-lg leading-9 sm:text-xl sm:leading-10",
-  "text-xl leading-10 sm:text-2xl sm:leading-[2.6rem]",
+  "text-[15px] leading-7 sm:text-lg sm:leading-9",
+  "text-base leading-8 sm:text-xl sm:leading-10",
+  "text-lg leading-9 sm:text-2xl sm:leading-[2.6rem]",
 ];
 
 const ghostBtn =
