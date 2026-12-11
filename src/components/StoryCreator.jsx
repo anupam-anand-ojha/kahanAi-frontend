@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-
 const genres = [
   {
     name: "Fantasy",
@@ -119,9 +118,7 @@ const pagesSide =
 const pagesTopBottom =
   "repeating-linear-gradient(0deg,#f2e7cf 0,#f2e7cf 2px,#c9b995 2px,#c9b995 3px)";
 
-
 const oneSided = { backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" };
-
 
 const particles = Array.from({ length: 16 }, (_, i) => ({
   left: (i * 37 + 11) % 94,
@@ -152,7 +149,7 @@ function useStageScale() {
   }, []);
 
   const isNarrow = width < 520;
-  const idleScale = isNarrow ? Math.min(0.86, width / 380) : 1;
+  const idleScale = isNarrow ? Math.min(1, width / 310) : 1;
   const openScale = Math.min(idleScale, width / 500);
 
   return { ref, width, isNarrow, idleScale, openScale };
@@ -177,6 +174,7 @@ function StoryCreator() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [lineIdx, setLineIdx] = useState(0);
+  const [showMore, setShowMore] = useState(false);
 
   const bookPanelRef = useRef(null);
   const errorRef = useRef(null);
@@ -224,7 +222,6 @@ function StoryCreator() {
       return;
     }
 
-  
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
       bookPanelRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
@@ -301,7 +298,7 @@ function StoryCreator() {
   return (
     <section
       id="create"
-      className="relative overflow-hidden bg-[#09090b] pb-[calc(3.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-14 text-[#eee8dc] sm:px-8 sm:py-24 lg:px-12 lg:py-32"
+      className="relative overflow-x-clip bg-[#09090b] pb-[calc(3.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-14 text-[#eee8dc] sm:px-8 sm:py-24 lg:px-12 lg:py-32"
     >
       {/* Background */}
       <div className="pointer-events-none absolute -left-48 top-20 h-[500px] w-[500px] bg-[radial-gradient(circle,rgba(180,83,9,0.12),transparent_70%)]" />
@@ -309,7 +306,7 @@ function StoryCreator() {
 
       <div className="relative mx-auto max-w-7xl">
         {/* Section heading */}
-        <div className="mb-9 text-center sm:mb-16">
+        <div className="mb-9 text-center max-sm:hidden sm:mb-16">
           <div className="mb-5 flex items-center justify-center gap-3 sm:mb-6 sm:gap-4">
             <span className="h-px w-6 bg-amber-500/40 sm:w-10" />
             <span className="font-mono text-[9px] tracking-[0.3em] text-amber-400 sm:tracking-[0.4em]">
@@ -330,11 +327,11 @@ function StoryCreator() {
         </div>
 
         {/* Main studio */}
-        <div className="grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <div className="grid grid-cols-1 items-stretch gap-5 max-sm:gap-0 sm:gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           {/* LEFT: Living book */}
           <aside
             ref={bookPanelRef}
-            className="relative flex min-w-0 scroll-mt-4 flex-col items-center justify-center overflow-hidden rounded-3xl border border-[#9b7545]/20 bg-[#0d0b0a] px-3 py-8 sm:px-5 sm:py-12 lg:min-h-[680px]"
+            className="relative flex min-w-0 scroll-mt-4 flex-col items-center justify-center overflow-hidden rounded-3xl border border-[#9b7545]/20 bg-[#0d0b0a] px-3 py-8 max-sm:rounded-b-none max-sm:pb-14 sm:px-5 sm:py-12 lg:min-h-[680px]"
           >
             {/* Genre atmosphere (cross-fades when the genre changes) */}
             <motion.div
@@ -649,9 +646,11 @@ function StoryCreator() {
           </aside>
 
           {/* RIGHT: Form */}
-          <form onSubmit={handleGenerate} className="min-w-0 border border-amber-500/20 bg-[#11100f] shadow-2xl">
+          <form onSubmit={handleGenerate} className="relative z-10 min-w-0 border border-amber-500/20 bg-[#11100f] shadow-2xl max-sm:-mt-6 max-sm:rounded-t-3xl">
+            <div className="mx-auto mt-3 h-1 w-9 rounded-full bg-white/20 sm:hidden" />
+
             {/* Form header */}
-            <div className="flex flex-col items-start gap-3 border-b border-amber-500/15 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-9 sm:py-6">
+            <div className="flex flex-col items-start gap-3 max-sm:hidden border-b border-amber-500/15 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-9 sm:py-6">
               <div>
                 <p className="font-serif text-xl text-amber-100 sm:text-2xl">The Writer's Desk</p>
                 <p className="mt-1 text-xs text-stone-500">Your creative journey starts here.</p>
@@ -676,7 +675,7 @@ function StoryCreator() {
                   <span className="hidden text-[10px] text-stone-600 sm:inline">The book changes with it</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3">
                   {genres.map((genre) => {
                     const active = form.genre === genre.name;
                     const gf = genre.theme.foil;
@@ -687,7 +686,7 @@ function StoryCreator() {
                         type="button"
                         onClick={() => setField("genre", genre.name)}
                         aria-pressed={active}
-                        className={`group relative flex min-h-[64px] items-center gap-2.5 border p-3 text-left transition-colors duration-300 active:scale-[0.98] sm:gap-3 sm:p-4 ${
+                        className={`group relative flex min-h-[64px] items-center gap-2.5 border p-3 text-left transition-colors duration-300 active:scale-[0.98] max-sm:flex-col max-sm:justify-center max-sm:gap-1.5 max-sm:px-1 max-sm:py-2.5 max-sm:text-center sm:gap-3 sm:p-4 ${
                           active ? "" : "border-amber-500/15 bg-black/20 hover:border-amber-500/40"
                         }`}
                         style={active ? { borderColor: `${gf}b3`, background: `${gf}17` } : undefined}
@@ -702,8 +701,8 @@ function StoryCreator() {
                         </span>
 
                         <span className="min-w-0">
-                          <span className="block font-serif text-[15px] text-stone-200 sm:text-base">{genre.name}</span>
-                          <span className="mt-0.5 block text-[10px] leading-snug text-stone-500 sm:mt-1 sm:text-[9px]">
+                          <span className="block font-serif text-xs text-stone-200 sm:text-base">{genre.name}</span>
+                          <span className="mt-0.5 hidden text-[10px] leading-snug text-stone-500 sm:mt-1 sm:block sm:text-[9px]">
                             {genre.detail}
                           </span>
                         </span>
@@ -730,14 +729,14 @@ function StoryCreator() {
                 <textarea
                   id="theme"
                   name="theme"
-                  rows={4}
+                  rows={3}
                   maxLength={500}
                   value={form.theme}
                   onChange={handleChange}
                   placeholder="In a kingdom where memories are traded like gold..."
                   required
                   enterKeyHint="done"
-                  className="textarea textarea-bordered min-h-32 w-full resize-y rounded-none border-amber-500/20 bg-black/30 p-3.5 text-base leading-7 text-[#eee8dc] placeholder:text-stone-600 focus:border-amber-400 focus:outline-none sm:p-4 sm:text-sm"
+                  className="textarea textarea-bordered min-h-24 w-full resize-y sm:min-h-32 rounded-none border-amber-500/20 bg-black/30 p-3.5 text-base leading-7 text-[#eee8dc] placeholder:text-stone-600 focus:border-amber-400 focus:outline-none sm:p-4 sm:text-sm"
                 />
 
                 {/* Idea sparks: swipeable row on phones, wrapped row on larger screens */}
@@ -766,10 +765,47 @@ function StoryCreator() {
                 </div>
               </div>
 
+              {/* Mood */}
+              <div>
+                <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">03 — ATMOSPHERE</p>
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" role="radiogroup" aria-label="Atmosphere">
+                  {moods.map((mood) => {
+                    const active = form.mood === mood;
+                    return (
+                      <button
+                        key={mood}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setField("mood", mood)}
+                        className={`min-h-[40px] shrink-0 rounded-full border px-4 py-2 text-[13px] transition-colors duration-300 active:scale-[0.97] sm:min-h-0 sm:text-xs ${
+                          active
+                            ? "border-amber-400/70 bg-amber-500/15 text-amber-100"
+                            : "border-white/10 text-stone-500 hover:border-amber-500/40 hover:text-stone-300"
+                        }`}
+                      >
+                        {mood}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowMore((v) => !v)}
+                aria-expanded={showMore}
+                className="flex min-h-[46px] w-full items-center justify-between border border-amber-500/15 bg-black/20 px-4 font-serif text-sm text-stone-400 transition-colors active:border-amber-500/40 sm:hidden"
+              >
+                <span>Characters &amp; language</span>
+                <span className="text-lg text-amber-400">{showMore ? "−" : "+"}</span>
+              </button>
+
+              <div className={`space-y-7 sm:space-y-8 ${showMore ? "" : "hidden sm:block"}`}>
               {/* Characters */}
               <div>
                 <label htmlFor="characters" className="mb-3 block font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">
-                  03 — CHARACTERS
+                  04 — CHARACTERS
                   <span className="ml-2 normal-case tracking-normal text-stone-600">OPTIONAL</span>
                 </label>
 
@@ -790,7 +826,7 @@ function StoryCreator() {
 
               {/* Language */}
               <div>
-                <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">04 — LANGUAGE</p>
+                <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">05 — LANGUAGE</p>
                 <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Language">
                   {languages.map((lang) => {
                     const active = form.language === lang;
@@ -813,31 +849,6 @@ function StoryCreator() {
                   })}
                 </div>
               </div>
-
-              {/* Mood */}
-              <div>
-                <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-amber-200/70 sm:mb-4">05 — ATMOSPHERE</p>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Atmosphere">
-                  {moods.map((mood) => {
-                    const active = form.mood === mood;
-                    return (
-                      <button
-                        key={mood}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setField("mood", mood)}
-                        className={`min-h-[40px] rounded-full border px-4 py-2 text-[13px] transition-colors duration-300 active:scale-[0.97] sm:min-h-0 sm:text-xs ${
-                          active
-                            ? "border-amber-400/70 bg-amber-500/15 text-amber-100"
-                            : "border-white/10 text-stone-500 hover:border-amber-500/40 hover:text-stone-300"
-                        }`}
-                      >
-                        {mood}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
               {/* Error */}
@@ -853,7 +864,7 @@ function StoryCreator() {
               )}
 
               {/* Submit */}
-              <div className="border-t border-amber-500/15 pt-6 sm:pt-7">
+              <div className="sticky bottom-0 z-20 -mx-4 -mb-4 bg-gradient-to-t from-[#11100f] from-70% to-transparent px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6 sm:static sm:m-0 sm:border-t sm:border-amber-500/15 sm:bg-none sm:p-0 sm:pt-7">
                 <button
                   type="submit"
                   disabled={loading}
@@ -873,7 +884,7 @@ function StoryCreator() {
                   )}
                 </button>
 
-                <p className="mt-4 text-center font-mono text-[9px] tracking-[0.2em] text-stone-600">
+                <p className="mt-4 hidden text-center font-mono text-[9px] tracking-[0.2em] text-stone-600 sm:block">
                   YOUR IMAGINATION · OUR STORY ENGINE
                 </p>
               </div>
