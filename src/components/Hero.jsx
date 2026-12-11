@@ -257,7 +257,8 @@ function FlipBook() {
     if (mobile) {
       // MOBILE: stage wrapper (for centering the closed cover) + content scale
       const stage = document.createElement("div");
-      stage.style.cssText = "width:100%;height:100%;transition:transform .6s ease";
+      stage.style.cssText =
+        "width:100%;height:100%;transition:transform .6s ease";
       book.style.cssText = "width:100%;height:100%";
       stage.appendChild(book);
       host.appendChild(stage);
@@ -408,8 +409,27 @@ function FlipBook() {
         >
           ← Prev
         </button>
-        <button className={btn} onClick={() => setPlaying((p) => !p)}>
-          {playing ? "⏸ Pause" : "▶ Play"}
+        <button
+          className={`${btn} inline-flex min-w-[104px] items-center justify-center gap-2 leading-none`}
+          onClick={() => setPlaying((p) => !p)}
+          aria-label={playing ? "Pause" : "Play"}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="block h-4 w-4 shrink-0"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            {playing ? (
+              <>
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </>
+            ) : (
+              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+            )}
+          </svg>
+          <span>{playing ? "Pause" : "Play"}</span>
         </button>
         <span className="w-14 text-center text-amber-100/60">
           {cur} / {total}
