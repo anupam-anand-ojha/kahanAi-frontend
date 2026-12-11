@@ -133,7 +133,7 @@ function About() {
 
             <h2
               data-about-content
-              className="text-[1.55rem] font-bold leading-[1.1] tracking-tight sm:text-4xl md:text-5xl lg:text-7xl lg:leading-[1.12]"
+              className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-4xl md:text-5xl lg:text-7xl lg:leading-[1.12]"
             >
               Stories are
               <span className="mt-1 block font-serif font-normal italic text-amber-400 sm:mt-2">
